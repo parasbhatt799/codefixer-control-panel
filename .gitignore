@@ -1,0 +1,33 @@
+# Node dependencies
+node_modules/
+backend/node_modules/
+
+# Environment configurations (Keep secrets private!)
+.env
+backend/.env
+*.env.local
+
+# WhatsApp Web Session & Chromium Auth Cache
+backend/.wwebjs_auth/
+.wwebjs_auth/
+backend/.wwebjs_cache/
+.wwebjs_cache/
+
+# Logs & temporary files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Local data & runtime storage
+backend/admin_phones.json
+backend/client_contacts.json
+backend/audit_logs.json
+backend/notification_history.json
+backend/db.json
+
+# System and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
