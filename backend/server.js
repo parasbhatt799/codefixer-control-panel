@@ -403,6 +403,37 @@ app.put('/api/clients/:id', async (req, res) => {
   }
 });
 
+// Update custom key-value notes for a client (stored in Supabase `notes` jsonb column)
+app.put('/api/clients/:id/notes', async (req, res) => {
+  const { id } = req.params;
+  const { notes } = req.body;
+
+  if (!Array.isArray(notes)) {
+    return res.status(400).json({ error: 'notes must be an array of { label, value } objects' });
+  }
+
+  try {
+    const client = await db.getClientById(id);
+    if (!client) {
+      return res.status(404).json({ error: 'Client not found' });
+    }
+
+    const updatedClient = await db.updateClientNotes(id, notes);
+
+    db.logAuditAction({
+      admin: req.admin?.username || 'admin',
+      action: 'CLIENT_UPDATED',
+      client_name: updatedClient.name,
+      details: `Updated custom notes (${updatedClient.notes.length} fields)`,
+      ip: req.ip || req.connection.remoteAddress
+    }).catch(() => {});
+
+    res.json({ success: true, message: 'Client notes updated successfully', client: updatedClient });
+  } catch (error) {
+    res.status(500).json({ error: `Failed to update client notes in Supabase: ${error.message}` });
+  }
+});
+
 // Delete a client (Protected: super_admin only)
 app.delete('/api/clients/:id', roleGuard(['super_admin']), async (req, res) => {
   const { id } = req.params;

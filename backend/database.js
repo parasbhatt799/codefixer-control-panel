@@ -81,7 +81,8 @@ const db = {
     const contacts = getContactsMap();
     return (data || []).map(client => ({
       ...client,
-      phone: contacts[client.id] || client.phone || ''
+      phone: contacts[client.id] || client.phone || '',
+      notes: Array.isArray(client.notes) ? client.notes : []
     }));
   },
 
@@ -101,7 +102,8 @@ const db = {
     const contacts = getContactsMap();
     return {
       ...data,
-      phone: contacts[data.id] || data.phone || ''
+      phone: contacts[data.id] || data.phone || '',
+      notes: Array.isArray(data.notes) ? data.notes : []
     };
   },
 
@@ -162,7 +164,8 @@ const db = {
     const contacts = getContactsMap();
     return {
       ...data,
-      phone: contacts[data.id] || data.phone || ''
+      phone: contacts[data.id] || data.phone || '',
+      notes: Array.isArray(data.notes) ? data.notes : []
     };
   },
 
@@ -201,7 +204,38 @@ const db = {
     const contacts = getContactsMap();
     return {
       ...data,
-      phone: contacts[id] || clientData.phone || ''
+      phone: contacts[id] || clientData.phone || '',
+      notes: Array.isArray(data.notes) ? data.notes : []
+    };
+  },
+
+  updateClientNotes: async (id, notes) => {
+    const sanitizedNotes = Array.isArray(notes)
+      ? notes
+          .map(item => ({
+            label: (item && item.label !== undefined ? String(item.label) : '').trim(),
+            value: (item && item.value !== undefined ? String(item.value) : '').trim()
+          }))
+          .filter(item => item.label !== '' || item.value !== '')
+      : [];
+
+    const { data, error } = await supabase
+      .from('clients')
+      .update({ notes: sanitizedNotes })
+      .eq('id', id)
+      .select()
+      .single();
+
+    if (error) {
+      console.error(`Error updating notes in Supabase for ${id}:`, error.message);
+      throw error;
+    }
+
+    const contacts = getContactsMap();
+    return {
+      ...data,
+      phone: contacts[data.id] || data.phone || '',
+      notes: Array.isArray(data.notes) ? data.notes : []
     };
   },
 

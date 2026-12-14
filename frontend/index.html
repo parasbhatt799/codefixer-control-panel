@@ -2497,6 +2497,39 @@ class SuperAdminService {
     </div>
   </div>
 
+  <!-- Client Custom Notes Modal -->
+  <div id="notes-modal" onclick="if (event.target === this) closeNotesModal()" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.8); z-index: 4100; align-items: center; justify-content: center; backdrop-filter: blur(10px); padding: 1rem;">
+    <div style="position: relative; width: 100%; max-width: 600px; max-height: 90vh; background: #0f172a; padding: 1.5rem; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.12); display: flex; flex-direction: column; gap: 1rem; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6);">
+      <button type="button" onclick="closeNotesModal()" style="position: absolute; top: -14px; right: -14px; width: 34px; height: 34px; border-radius: 50%; background: #ef4444; border: none; color: white; font-weight: bold; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(239, 68, 68, 0.45);">✕</button>
+
+      <div style="border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.75rem;">
+        <h3 id="notes-modal-title" style="font-size: 1.15rem; font-weight: 700; color: #f8fafc; margin: 0;">Client Notes</h3>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">Add any custom fields (e.g. Mail, Server Password, cPanel, Owner) for this client.</p>
+      </div>
+
+      <form id="notes-modal-form" onsubmit="saveClientNotes(event)" style="display: flex; flex-direction: column; gap: 0.9rem; overflow: hidden;">
+        <input type="hidden" id="notes-client-id">
+
+        <div style="display: grid; grid-template-columns: 1fr 1.3fr 36px; gap: 0.5rem; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; padding: 0 0.1rem;">
+          <span>Field Name</span>
+          <span>Value</span>
+          <span></span>
+        </div>
+
+        <div id="notes-fields-container" style="display: flex; flex-direction: column; gap: 0.6rem; max-height: 45vh; overflow-y: auto; padding-right: 0.25rem;"></div>
+
+        <button type="button" onclick="addNoteFieldRow('', '', true)" style="align-self: flex-start; background: rgba(16, 185, 129, 0.12); border: 1px dashed rgba(16, 185, 129, 0.45); color: #34d399; border-radius: 10px; padding: 0.5rem 0.9rem; font-size: 0.85rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem;">
+          <span>+ Add Field</span>
+        </button>
+
+        <div style="display: flex; gap: 0.75rem; justify-content: flex-end; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 0.9rem; margin-top: 0.25rem;">
+          <button type="button" onclick="closeNotesModal()" style="background: rgba(255,255,255,0.06); border: 1px solid var(--border-color); color: var(--text-main); border-radius: 10px; padding: 0.6rem 1.25rem; font-weight: 600; cursor: pointer; font-size: 0.9rem;">Cancel</button>
+          <button type="submit" id="save-notes-btn" class="btn-primary" style="padding: 0.6rem 1.5rem; font-size: 0.9rem;">Save Notes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Notification Container -->
   <div class="toast-container" id="toast-container"></div>
 
@@ -2507,8 +2540,18 @@ class SuperAdminService {
       : `${window.location.protocol}//${window.location.host}/api`;
 
     let editingClientId = null;
+    let loadedClientsCache = [];
     let startGalaxy = null;
     let stopGalaxy = null;
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
     // Secure custom HTTP fetch engine that injects authorization headers
     async function authFetch(url, options = {}) {
@@ -2638,6 +2681,7 @@ class SuperAdminService {
 
     // Render client list in UI
     function renderClients(clients) {
+      loadedClientsCache = Array.isArray(clients) ? clients : [];
       const listContainer = document.getElementById('client-list');
       listContainer.innerHTML = '';
 
@@ -2699,6 +2743,21 @@ class SuperAdminService {
                 ` : ''}
               </div>
             </div>
+
+            ${Array.isArray(client.notes) && client.notes.length > 0 ? `
+              <div class="client-notes-box" style="background: rgba(15, 23, 42, 0.45); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 10px; padding: 0.65rem 0.85rem; display: flex; flex-direction: column; gap: 0.4rem;">
+                <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8;">
+                  <span>📝 Custom Notes</span>
+                  <button type="button" onclick="openNotesModal('${client.id}')" style="background: none; border: none; color: #34d399; font-size: 0.72rem; font-weight: 600; cursor: pointer; padding: 0;">Edit</button>
+                </div>
+                <div style="display: grid; grid-template-columns: auto 1fr; gap: 0.3rem 0.85rem; font-size: 0.8rem;">
+                  ${client.notes.map(n => `
+                    <span style="color: #94a3b8; font-weight: 600;">${escapeHtml(n.label || 'Note')}</span>
+                    <code style="background: rgba(255,255,255,0.04); padding: 0.1rem 0.4rem; border-radius: 5px; color: #e2e8f0; font-family: monospace; font-size: 0.78rem; word-break: break-all;">${escapeHtml(n.value)}</code>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
             
             ${client.is_sync_failed ? `
               <div class="sync-alert" style="display: flex; align-items: center; gap: 0.5rem; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.2); color: #fca5a5; padding: 0.5rem 0.75rem; border-radius: 8px; font-size: 0.8rem;">
@@ -2761,25 +2820,138 @@ class SuperAdminService {
               </div>
               
               <!-- Action buttons in a row -->
-              <div style="display: flex; gap: 0.6rem; justify-content: flex-end; width: 100%;">
-                <button class="edit-btn" onclick="startEditClient('${client.id}', '${client.name}', '${client.domain}', '${client.webhook_url}', '${client.webhook_secret}', ${client.monthly_fee}, ${client.half_yearly_fee}, ${client.yearly_fee}, ${client.grace_days}, '${client.expires_at}', '${client.phone || ''}')" style="background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.2); border-radius: 8px; padding: 0.45rem; color: var(--accent-blue); cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; flex: 1;" onmouseover="this.style.background='var(--accent-blue)'; this.style.color='white';" onmouseout="this.style.background='rgba(59,130,246,0.1)'; this.style.color='var(--accent-blue)';">
-                  <span style="font-size: 0.8rem; font-weight: 600; margin-right: 0.25rem;">Edit</span>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                  </svg>
+              <div style="display: flex; flex-direction: column; gap: 0.5rem; width: 100%;">
+                <button type="button" onclick="openNotesModal('${client.id}')" style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 8px; padding: 0.42rem 0.6rem; color: #34d399; cursor: pointer; transition: all 0.25s ease; display: flex; align-items: center; justify-content: center; gap: 0.3rem; font-size: 0.8rem; font-weight: 600; width: 100%;" onmouseover="this.style.background='#10b981'; this.style.color='white';" onmouseout="this.style.background='rgba(16, 185, 129, 0.1)'; this.style.color='#34d399';">
+                  <span>${Array.isArray(client.notes) && client.notes.length > 0 ? `+ Add / Edit Note (${client.notes.length})` : '+ Add Note'}</span>
                 </button>
-                <button class="delete-btn" onclick="deleteClient('${client.id}')" style="background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.2); border-radius: 8px; padding: 0.45rem; color: var(--danger); cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; flex: 1;" onmouseover="this.style.background='var(--danger)'; this.style.color='white';" onmouseout="this.style.background='rgba(239,68,68,0.1)'; this.style.color='var(--danger)';">
-                  <span style="font-size: 0.8rem; font-weight: 600; margin-right: 0.25rem;">Delete</span>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                  </svg>
-                </button>
+                <div style="display: flex; gap: 0.6rem; justify-content: flex-end; width: 100%;">
+                  <button class="edit-btn" onclick="startEditClient('${client.id}', '${client.name}', '${client.domain}', '${client.webhook_url}', '${client.webhook_secret}', ${client.monthly_fee}, ${client.half_yearly_fee}, ${client.yearly_fee}, ${client.grace_days}, '${client.expires_at}', '${client.phone || ''}')" style="background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.2); border-radius: 8px; padding: 0.45rem; color: var(--accent-blue); cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; flex: 1;" onmouseover="this.style.background='var(--accent-blue)'; this.style.color='white';" onmouseout="this.style.background='rgba(59,130,246,0.1)'; this.style.color='var(--accent-blue)';">
+                    <span style="font-size: 0.8rem; font-weight: 600; margin-right: 0.25rem;">Edit</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                    </svg>
+                  </button>
+                  <button class="delete-btn" onclick="deleteClient('${client.id}')" style="background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.2); border-radius: 8px; padding: 0.45rem; color: var(--danger); cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; flex: 1;" onmouseover="this.style.background='var(--danger)'; this.style.color='white';" onmouseout="this.style.background='rgba(239,68,68,0.1)'; this.style.color='var(--danger)';">
+                    <span style="font-size: 0.8rem; font-weight: 600; margin-right: 0.25rem;">Delete</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         `;
         listContainer.appendChild(card);
       });
+    }
+
+    // Custom Client Notes Modal Manager
+    function openNotesModal(clientId) {
+      const client = loadedClientsCache.find(c => c.id === clientId);
+      if (!client) {
+        showToast('Client not found', 'danger');
+        return;
+      }
+
+      document.getElementById('notes-client-id').value = client.id;
+      document.getElementById('notes-modal-title').textContent = `Notes — ${client.name}`;
+
+      const container = document.getElementById('notes-fields-container');
+      container.innerHTML = '';
+
+      const existingNotes = Array.isArray(client.notes) ? client.notes : [];
+      if (existingNotes.length > 0) {
+        existingNotes.forEach(note => addNoteFieldRow(note.label || '', note.value || '', false));
+      } else {
+        addNoteFieldRow('', '', true);
+      }
+
+      document.getElementById('notes-modal').style.display = 'flex';
+    }
+
+    function closeNotesModal() {
+      document.getElementById('notes-modal').style.display = 'none';
+    }
+
+    function addNoteFieldRow(label = '', value = '', shouldFocus = false) {
+      const container = document.getElementById('notes-fields-container');
+      const row = document.createElement('div');
+      row.className = 'note-field-row';
+      row.style.cssText = 'display: grid; grid-template-columns: 1fr 1.3fr 36px; gap: 0.5rem; align-items: center;';
+
+      const labelInput = document.createElement('input');
+      labelInput.type = 'text';
+      labelInput.className = 'note-label-input';
+      labelInput.placeholder = 'e.g. Mail';
+      labelInput.value = label;
+      labelInput.style.cssText = 'width: 100%; padding: 0.55rem 0.7rem; background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-main); font-size: 0.85rem;';
+
+      const valueInput = document.createElement('input');
+      valueInput.type = 'text';
+      valueInput.className = 'note-value-input';
+      valueInput.placeholder = 'e.g. fdfdjfkj@gmail.com';
+      valueInput.value = value;
+      valueInput.style.cssText = 'width: 100%; padding: 0.55rem 0.7rem; background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-main); font-size: 0.85rem;';
+
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.title = 'Remove field';
+      removeBtn.textContent = '✕';
+      removeBtn.style.cssText = 'width: 36px; height: 36px; border-radius: 8px; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.3); color: #f87171; cursor: pointer; font-weight: 700; display: flex; align-items: center; justify-content: center;';
+      removeBtn.onclick = () => row.remove();
+
+      row.appendChild(labelInput);
+      row.appendChild(valueInput);
+      row.appendChild(removeBtn);
+      container.appendChild(row);
+
+      if (shouldFocus) {
+        setTimeout(() => labelInput.focus(), 10);
+      }
+    }
+
+    async function saveClientNotes(event) {
+      event.preventDefault();
+      const clientId = document.getElementById('notes-client-id').value;
+      const rows = document.querySelectorAll('#notes-fields-container .note-field-row');
+      const notes = [];
+
+      rows.forEach(row => {
+        const label = row.querySelector('.note-label-input').value.trim();
+        const value = row.querySelector('.note-value-input').value.trim();
+        if (label || value) {
+          notes.push({ label, value });
+        }
+      });
+
+      const saveBtn = document.getElementById('save-notes-btn');
+      const origText = saveBtn.textContent;
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving...';
+
+      try {
+        const response = await authFetch(`${API_BASE}/clients/${clientId}/notes`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ notes })
+        });
+        const data = await response.json();
+
+        if (!response.ok) {
+          showToast(data.error || 'Failed to save notes', 'danger');
+          return;
+        }
+
+        showToast('Client notes saved successfully.', 'success');
+        closeNotesModal();
+        loadClients();
+      } catch (err) {
+        showToast('Failed to save notes', 'danger');
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = origText;
+      }
     }
 
     // Toggle client status (On/Off) via Backend API
