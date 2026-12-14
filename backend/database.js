@@ -233,6 +233,21 @@ const db = {
     return data;
   },
 
+  getFundRequestsByClientId: async (clientId, limit = 20) => {
+    const { data, error } = await supabase
+      .from('fund_requests')
+      .select('id, transaction_id, status, amount, plan_type, created_at')
+      .eq('client_id', clientId)
+      .order('created_at', { ascending: false })
+      .limit(limit);
+
+    if (error) {
+      console.error(`Error fetching fund requests for client ${clientId} from Supabase:`, error.message);
+      return [];
+    }
+    return data || [];
+  },
+
   getFundRequestById: async (id) => {
     const { data, error } = await supabase
       .from('fund_requests')

@@ -240,8 +240,11 @@ app.get('/api/clients/my-status', async (req, res) => {
       return res.status(404).json({ error: 'Client not registered' });
     }
 
-    // Fetch currently active payment QR code configuration
-    const activePayment = await db.getActivePaymentMethod();
+    // Fetch currently active payment QR code configuration and recent fund requests
+    const [activePayment, fundRequests] = await Promise.all([
+      db.getActivePaymentMethod(),
+      db.getFundRequestsByClientId(client.id)
+    ]);
 
     res.json({
       client_id: client.id, // Dynamically resolved Client UUID
@@ -259,7 +262,17 @@ app.get('/api/clients/my-status', async (req, res) => {
         name: activePayment.name,
         upi_id: activePayment.upi_id,
         qr_image_data: activePayment.qr_image_data
-      } : null
+      } : null,
+
+      // Client's recent fund/payment requests
+      fund_requests: fundRequests.map(item => ({
+        id: item.id,
+        transaction_id: item.transaction_id,
+        status: item.status,
+        amount: item.amount,
+        plan_type: item.plan_type,
+        created_at: item.created_at
+      }))
     });
   } catch (error) {
     console.error('my-status lookup failed:', error.message);
