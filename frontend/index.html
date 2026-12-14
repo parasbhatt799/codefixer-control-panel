@@ -2556,8 +2556,8 @@ class SuperAdminService {
           }
         }
 
-        loadClients(); // Trigger initial dashboard load
-        loadAuditLogs(); // Trigger audit logs load
+        const initialTab = getInitialTab();
+        switchTab(initialTab, false); // Restore active tab (or default to dashboard)
       } else {
         loginScreen.style.display = 'flex';
         appContainer.style.display = 'none';
@@ -3016,7 +3016,31 @@ class SuperAdminService {
     // -------------------------------------------------------------
     // TAB VIEW MANAGER
     // -------------------------------------------------------------
-    function switchTab(tabName) {
+    const VALID_TABS = ['dashboard', 'requests', 'qr', 'docs', 'analytics', 'whatsapp'];
+
+    function getInitialTab() {
+      const hashTab = window.location.hash.replace('#', '').trim();
+      if (VALID_TABS.includes(hashTab)) return hashTab;
+      const savedTab = localStorage.getItem('superadmin_active_tab');
+      if (savedTab && VALID_TABS.includes(savedTab)) return savedTab;
+      return 'dashboard';
+    }
+
+    function switchTab(tabName, updateHistory = true) {
+      if (!VALID_TABS.includes(tabName)) {
+        tabName = 'dashboard';
+      }
+
+      // Persist active tab across page refreshes and sync URL hash
+      localStorage.setItem('superadmin_active_tab', tabName);
+      if (window.location.hash !== `#${tabName}`) {
+        if (updateHistory) {
+          history.pushState(null, '', `#${tabName}`);
+        } else {
+          history.replaceState(null, '', `#${tabName}`);
+        }
+      }
+
       // Toggle nav tab active state
       document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.remove('active'));
       const activeBtn = document.querySelector(`.nav-tab[onclick="switchTab('${tabName}')"]`);
@@ -3048,6 +3072,15 @@ class SuperAdminService {
         stopWAPolling();
       }
     }
+
+    // Support browser Back/Forward navigation across tabs
+    window.addEventListener('hashchange', () => {
+      if (!localStorage.getItem('superadmin_token')) return;
+      const hashTab = window.location.hash.replace('#', '').trim();
+      if (VALID_TABS.includes(hashTab)) {
+        switchTab(hashTab, false);
+      }
+    });
 
     // Copy to clipboard helper
     function copyText(elementId, btn) {
