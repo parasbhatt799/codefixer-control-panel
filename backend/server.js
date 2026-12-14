@@ -1287,6 +1287,65 @@ app.post('/api/whatsapp/test-admins', async (req, res) => {
   });
 });
 
+// -------------------------------------------------------------
+// ADMIN NOTES / PROMPTS API ROUTES
+// -------------------------------------------------------------
+
+// List all saved prompts/notes
+app.get('/api/notes', async (req, res) => {
+  try {
+    const notes = await db.getAdminNotes();
+    res.json(notes);
+  } catch (error) {
+    res.status(500).json({ error: `Failed to fetch notes from Supabase: ${error.message}` });
+  }
+});
+
+// Create a new prompt/note (preserving exact content formatting)
+app.post('/api/notes', async (req, res) => {
+  const { title, content } = req.body;
+  if (!title || !String(title).trim() || content === undefined || content === null || String(content).length === 0) {
+    return res.status(400).json({ error: 'Title and content are required' });
+  }
+
+  try {
+    const created = await db.addAdminNote({ title, content });
+    res.status(201).json(created);
+  } catch (error) {
+    res.status(500).json({ error: `Failed to save note to Supabase: ${error.message}` });
+  }
+});
+
+// Update an existing prompt/note
+app.put('/api/notes/:id', async (req, res) => {
+  const { id } = req.params;
+  const { title, content } = req.body;
+  if (!title || !String(title).trim() || content === undefined || content === null || String(content).length === 0) {
+    return res.status(400).json({ error: 'Title and content are required' });
+  }
+
+  try {
+    const updated = await db.updateAdminNote(id, { title, content });
+    if (!updated) {
+      return res.status(404).json({ error: 'Note not found' });
+    }
+    res.json(updated);
+  } catch (error) {
+    res.status(500).json({ error: `Failed to update note in Supabase: ${error.message}` });
+  }
+});
+
+// Delete a prompt/note
+app.delete('/api/notes/:id', async (req, res) => {
+  const { id } = req.params;
+  try {
+    await db.deleteAdminNote(id);
+    res.json({ success: true });
+  } catch (error) {
+    res.status(500).json({ error: `Failed to delete note from Supabase: ${error.message}` });
+  }
+});
+
 
 // -------------------------------------------------------------
 // EXPIRY AUTO-SUSPENSION & WHATSAPP REMINDER SCHEDULER

@@ -495,6 +495,72 @@ const db = {
       }
     } catch (e) {}
     return getLocalAuditLogs().slice(0, limit);
+  },
+
+  // ADMIN NOTES / PROMPTS METHODS (Supabase `admin_notes` table)
+  getAdminNotes: async () => {
+    const { data, error } = await supabase
+      .from('admin_notes')
+      .select('*')
+      .order('updated_at', { ascending: false });
+
+    if (error) {
+      console.error('Error fetching admin notes from Supabase:', error.message);
+      throw error;
+    }
+    return data || [];
+  },
+
+  addAdminNote: async ({ title, content }) => {
+    const now = new Date().toISOString();
+    const { data, error } = await supabase
+      .from('admin_notes')
+      .insert([{
+        title: String(title || '').trim(),
+        content: String(content ?? ''),
+        created_at: now,
+        updated_at: now
+      }])
+      .select()
+      .single();
+
+    if (error) {
+      console.error('Error adding admin note to Supabase:', error.message);
+      throw error;
+    }
+    return data;
+  },
+
+  updateAdminNote: async (id, { title, content }) => {
+    const { data, error } = await supabase
+      .from('admin_notes')
+      .update({
+        title: String(title || '').trim(),
+        content: String(content ?? ''),
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', id)
+      .select()
+      .maybeSingle();
+
+    if (error) {
+      console.error(`Error updating admin note ${id} in Supabase:`, error.message);
+      throw error;
+    }
+    return data;
+  },
+
+  deleteAdminNote: async (id) => {
+    const { error } = await supabase
+      .from('admin_notes')
+      .delete()
+      .eq('id', id);
+
+    if (error) {
+      console.error(`Error deleting admin note ${id} from Supabase:`, error.message);
+      throw error;
+    }
+    return true;
   }
 };
 
