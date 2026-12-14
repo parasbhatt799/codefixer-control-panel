@@ -2530,6 +2530,19 @@ class SuperAdminService {
     </div>
   </div>
 
+  <!-- Single Client Full Details Modal -->
+  <div id="client-details-modal" onclick="if (event.target === this) closeClientDetailsModal()" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.82); z-index: 4050; align-items: center; justify-content: center; backdrop-filter: blur(10px); padding: 1rem;">
+    <div style="position: relative; width: 100%; max-width: 740px; max-height: 90vh; background: #0f172a; padding: 1.6rem; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.12); display: flex; flex-direction: column; gap: 1rem; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.65);">
+      <button type="button" onclick="closeClientDetailsModal()" style="position: absolute; top: -14px; right: -14px; width: 34px; height: 34px; border-radius: 50%; background: #ef4444; border: none; color: white; font-weight: bold; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(239, 68, 68, 0.45);">✕</button>
+
+      <div id="client-details-header" style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.85rem; flex-wrap: wrap;"></div>
+
+      <div id="client-details-body" style="display: flex; flex-direction: column; gap: 1rem; overflow-y: auto; max-height: 68vh; padding-right: 0.25rem;"></div>
+
+      <div id="client-details-footer" style="display: flex; gap: 0.75rem; justify-content: flex-end; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 0.85rem; flex-wrap: wrap;"></div>
+    </div>
+  </div>
+
   <!-- Toast Notification Container -->
   <div class="toast-container" id="toast-container"></div>
 
@@ -2711,7 +2724,7 @@ class SuperAdminService {
         card.innerHTML = `
           <div class="client-info" style="display: flex; flex-direction: column; gap: 1rem;">
             <div class="client-name-row" style="display: flex; align-items: center; gap: 0.75rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 0.75rem;">
-              <span class="client-name" style="font-size: 1.4rem; font-weight: 700; background: linear-gradient(135deg, #cbd5e1, #ffffff); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">${client.name}</span>
+              <span class="client-name" onclick="openClientDetailsModal('${client.id}')" title="View all client details" style="font-size: 1.4rem; font-weight: 700; background: linear-gradient(135deg, #cbd5e1, #ffffff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; cursor: pointer;">${client.name}</span>
               <a href="${client.domain}" target="_blank" class="client-domain" style="font-size: 0.875rem; color: var(--accent-blue); text-decoration: none; display: flex; align-items: center; gap: 0.25rem;">
                 ${client.domain.replace(/^https?:\/\//, '')} ↗
               </a>
@@ -2824,9 +2837,14 @@ class SuperAdminService {
               
               <!-- Action buttons in a row -->
               <div style="display: flex; flex-direction: column; gap: 0.5rem; width: 100%;">
-                <button type="button" onclick="openNotesModal('${client.id}')" style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 8px; padding: 0.42rem 0.6rem; color: #34d399; cursor: pointer; transition: all 0.25s ease; display: flex; align-items: center; justify-content: center; gap: 0.3rem; font-size: 0.8rem; font-weight: 600; width: 100%;" onmouseover="this.style.background='#10b981'; this.style.color='white';" onmouseout="this.style.background='rgba(16, 185, 129, 0.1)'; this.style.color='#34d399';">
-                  <span>${Array.isArray(client.notes) && client.notes.length > 0 ? `+ Add / Edit Note (${client.notes.length})` : '+ Add Note'}</span>
-                </button>
+                <div style="display: flex; gap: 0.5rem; width: 100%;">
+                  <button type="button" onclick="openClientDetailsModal('${client.id}')" style="background: rgba(168, 85, 247, 0.12); border: 1px solid rgba(168, 85, 247, 0.3); border-radius: 8px; padding: 0.42rem 0.6rem; color: #c084fc; cursor: pointer; transition: all 0.25s ease; display: flex; align-items: center; justify-content: center; gap: 0.3rem; font-size: 0.78rem; font-weight: 600; flex: 1;" onmouseover="this.style.background='#a855f7'; this.style.color='white';" onmouseout="this.style.background='rgba(168, 85, 247, 0.12)'; this.style.color='#c084fc';">
+                    <span>👁️ View Details</span>
+                  </button>
+                  <button type="button" onclick="openNotesModal('${client.id}')" style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 8px; padding: 0.42rem 0.6rem; color: #34d399; cursor: pointer; transition: all 0.25s ease; display: flex; align-items: center; justify-content: center; gap: 0.3rem; font-size: 0.78rem; font-weight: 600; flex: 1;" onmouseover="this.style.background='#10b981'; this.style.color='white';" onmouseout="this.style.background='rgba(16, 185, 129, 0.1)'; this.style.color='#34d399';">
+                    <span>${Array.isArray(client.notes) && client.notes.length > 0 ? `+ Note (${client.notes.length})` : '+ Add Note'}</span>
+                  </button>
+                </div>
                 <div style="display: flex; gap: 0.6rem; justify-content: flex-end; width: 100%;">
                   <button class="edit-btn" onclick="startEditClient('${client.id}', '${client.name}', '${client.domain}', '${client.webhook_url}', '${client.webhook_secret}', ${client.monthly_fee}, ${client.half_yearly_fee}, ${client.yearly_fee}, ${client.grace_days}, '${client.expires_at}', '${client.phone || ''}')" style="background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.2); border-radius: 8px; padding: 0.45rem; color: var(--accent-blue); cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; flex: 1;" onmouseover="this.style.background='var(--accent-blue)'; this.style.color='white';" onmouseout="this.style.background='rgba(59,130,246,0.1)'; this.style.color='var(--accent-blue)';">
                     <span style="font-size: 0.8rem; font-weight: 600; margin-right: 0.25rem;">Edit</span>
@@ -2847,6 +2865,164 @@ class SuperAdminService {
         `;
         listContainer.appendChild(card);
       });
+    }
+
+    // Single Client Full Details Modal Manager
+    function openClientDetailsModal(clientId) {
+      const client = loadedClientsCache.find(c => c.id === clientId);
+      if (!client) {
+        showToast('Client not found', 'danger');
+        return;
+      }
+
+      const headerEl = document.getElementById('client-details-header');
+      const bodyEl = document.getElementById('client-details-body');
+      const footerEl = document.getElementById('client-details-footer');
+
+      const expiryFormatted = client.expires_at
+        ? new Date(client.expires_at).toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' }) + ' | ' +
+          new Date(client.expires_at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', hour12: true })
+        : 'Not Configured';
+
+      const phoneDisplay = client.phone ? (client.phone.startsWith('91') ? '+' + client.phone : client.phone) : 'Not configured';
+      const notesList = Array.isArray(client.notes) ? client.notes : [];
+
+      headerEl.innerHTML = `
+        <div style="display: flex; flex-direction: column; gap: 0.2rem;">
+          <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
+            <h3 style="font-size: 1.3rem; font-weight: 700; color: #f8fafc; margin: 0;">${escapeHtml(client.name)}</h3>
+            <span style="font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 999px; ${client.is_active ? 'background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35);' : 'background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35);'}">
+              ${client.is_active ? '● Active' : '● Suspended'}
+            </span>
+          </div>
+          <a href="${escapeHtml(client.domain)}" target="_blank" style="font-size: 0.85rem; color: var(--accent-blue); text-decoration: none;">${escapeHtml(client.domain)} ↗</a>
+        </div>
+      `;
+
+      bodyEl.innerHTML = `
+        <!-- Section 1: Project & API Info -->
+        <div style="background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 1rem; display: flex; flex-direction: column; gap: 0.65rem;">
+          <div style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #60a5fa;">🔗 Project & API Configuration</div>
+          <div style="display: grid; grid-template-columns: 130px 1fr; gap: 0.55rem 0.9rem; font-size: 0.84rem; align-items: center;">
+            <span style="color: #94a3b8; font-weight: 600;">Client ID</span>
+            <div style="display: flex; align-items: center; gap: 0.45rem; min-width: 0;">
+              <code style="background: rgba(255,255,255,0.04); padding: 0.2rem 0.5rem; border-radius: 6px; color: #93c5fd; font-family: monospace; font-size: 0.8rem; word-break: break-all;">${escapeHtml(client.id)}</code>
+              <button type="button" onclick="copyDetailsField('${client.id}', 'id', this)" title="Copy Client ID" style="background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.3); color: #60a5fa; border-radius: 6px; padding: 0.2rem 0.45rem; cursor: pointer; font-size: 0.72rem; flex-shrink: 0;">📋</button>
+            </div>
+
+            <span style="color: #94a3b8; font-weight: 600;">Webhook URL</span>
+            <div style="display: flex; align-items: center; gap: 0.45rem; min-width: 0;">
+              <code style="background: rgba(255,255,255,0.04); padding: 0.2rem 0.5rem; border-radius: 6px; color: #e2e8f0; font-family: monospace; font-size: 0.8rem; word-break: break-all;">${escapeHtml(client.webhook_url)}</code>
+              <button type="button" onclick="copyDetailsField('${client.id}', 'webhook_url', this)" title="Copy Webhook URL" style="background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.3); color: #60a5fa; border-radius: 6px; padding: 0.2rem 0.45rem; cursor: pointer; font-size: 0.72rem; flex-shrink: 0;">📋</button>
+            </div>
+
+            <span style="color: #94a3b8; font-weight: 600;">Shared Secret</span>
+            <div style="display: flex; align-items: center; gap: 0.45rem; min-width: 0; flex-wrap: wrap;">
+              <code id="details-secret-real" style="display: none; background: rgba(255,255,255,0.04); padding: 0.2rem 0.5rem; border-radius: 6px; color: #fbbf24; font-family: monospace; font-size: 0.8rem; word-break: break-all;">${escapeHtml(client.webhook_secret)}</code>
+              <code id="details-secret-mask" style="background: rgba(255,255,255,0.04); padding: 0.2rem 0.5rem; border-radius: 6px; color: #94a3b8; font-family: monospace; font-size: 0.8rem; letter-spacing: 2px;">••••••••••••••••••••••••</code>
+              <button type="button" id="details-secret-toggle-btn" onclick="toggleDetailsSecret()" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #cbd5e1; border-radius: 6px; padding: 0.2rem 0.5rem; cursor: pointer; font-size: 0.72rem; font-weight: 600;">Show</button>
+              <button type="button" onclick="copyDetailsField('${client.id}', 'webhook_secret', this)" title="Copy Shared Secret" style="background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.3); color: #60a5fa; border-radius: 6px; padding: 0.2rem 0.45rem; cursor: pointer; font-size: 0.72rem; flex-shrink: 0;">📋</button>
+            </div>
+
+            <span style="color: #94a3b8; font-weight: 600;">WhatsApp</span>
+            <div style="display: flex; align-items: center; gap: 0.45rem; min-width: 0;">
+              <code style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.2); color: #34d399; padding: 0.2rem 0.5rem; border-radius: 6px; font-family: monospace; font-size: 0.8rem;">${escapeHtml(phoneDisplay)}</code>
+              ${client.phone ? `<button type="button" onclick="copyDetailsField('${client.id}', 'phone', this)" title="Copy WhatsApp" style="background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.3); color: #60a5fa; border-radius: 6px; padding: 0.2rem 0.45rem; cursor: pointer; font-size: 0.72rem; flex-shrink: 0;">📋</button>` : ''}
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Subscription & Pricing -->
+        <div style="background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem;">
+          <div style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #c084fc;">💳 Subscription & Pricing</div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.6rem;">
+            <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 0.55rem 0.75rem;">
+              <div style="font-size: 0.68rem; color: #94a3b8; font-weight: 700; text-transform: uppercase;">Monthly Fee</div>
+              <div style="font-size: 1rem; font-weight: 700; color: #93c5fd; margin-top: 0.15rem;">₹${escapeHtml(client.monthly_fee)}</div>
+            </div>
+            <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 0.55rem 0.75rem;">
+              <div style="font-size: 0.68rem; color: #94a3b8; font-weight: 700; text-transform: uppercase;">6-Month Fee</div>
+              <div style="font-size: 1rem; font-weight: 700; color: #c084fc; margin-top: 0.15rem;">₹${escapeHtml(client.half_yearly_fee)}</div>
+            </div>
+            <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 0.55rem 0.75rem;">
+              <div style="font-size: 0.68rem; color: #94a3b8; font-weight: 700; text-transform: uppercase;">Yearly Fee</div>
+              <div style="font-size: 1rem; font-weight: 700; color: #f472b6; margin-top: 0.15rem;">₹${escapeHtml(client.yearly_fee)}</div>
+            </div>
+            <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 0.55rem 0.75rem;">
+              <div style="font-size: 0.68rem; color: #94a3b8; font-weight: 700; text-transform: uppercase;">Grace Period</div>
+              <div style="font-size: 1rem; font-weight: 700; color: #fcd34d; margin-top: 0.15rem;">${escapeHtml(client.grace_days)} Days</div>
+            </div>
+          </div>
+          <div style="font-size: 0.82rem; color: #cbd5e1;">
+            <strong style="color: #94a3b8;">Expires At:</strong> <span style="font-family: monospace;">${escapeHtml(expiryFormatted)}</span>
+          </div>
+        </div>
+
+        <!-- Section 3: All Custom Notes -->
+        <div style="background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 1rem; display: flex; flex-direction: column; gap: 0.7rem;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
+            <div style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #34d399;">📝 All Custom Notes (${notesList.length})</div>
+            ${notesList.length > 0 ? `
+              <button type="button" onclick="copyAllClientNotes('${client.id}', this)" style="background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35); color: #34d399; border-radius: 8px; padding: 0.3rem 0.65rem; font-size: 0.75rem; font-weight: 600; cursor: pointer;">📋 Copy All Notes</button>
+            ` : ''}
+          </div>
+          ${notesList.length > 0 ? `
+            <div style="display: flex; flex-direction: column; gap: 0.45rem;">
+              ${notesList.map((n, idx) => `
+                <div style="display: grid; grid-template-columns: minmax(110px, 0.7fr) 1.5fr auto; gap: 0.6rem; align-items: center; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 0.45rem 0.65rem;">
+                  <span style="color: #94a3b8; font-weight: 600; font-size: 0.82rem; word-break: break-word;">${escapeHtml(n.label || 'Note')}</span>
+                  <code style="color: #f8fafc; font-family: monospace; font-size: 0.82rem; word-break: break-all;">${escapeHtml(n.value)}</code>
+                  <button type="button" onclick="copyNoteValue('${client.id}', ${idx}, this)" title="Copy value" style="background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.3); color: #60a5fa; border-radius: 6px; padding: 0.25rem 0.5rem; cursor: pointer; font-size: 0.75rem;">📋</button>
+                </div>
+              `).join('')}
+            </div>
+          ` : `
+            <div style="text-align: center; padding: 1rem; color: var(--text-muted); font-size: 0.84rem; border: 1px dashed rgba(255,255,255,0.1); border-radius: 10px;">
+              No custom notes added for this client yet.
+            </div>
+          `}
+        </div>
+      `;
+
+      footerEl.innerHTML = `
+        <button type="button" onclick="closeClientDetailsModal(); openNotesModal('${client.id}')" style="background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35); color: #34d399; border-radius: 10px; padding: 0.55rem 1.1rem; font-weight: 600; cursor: pointer; font-size: 0.88rem;">
+          ${notesList.length > 0 ? '✏️ Edit Notes' : '+ Add Note'}
+        </button>
+        <button type="button" onclick="closeClientDetailsModal()" style="background: rgba(255,255,255,0.06); border: 1px solid var(--border-color); color: var(--text-main); border-radius: 10px; padding: 0.55rem 1.25rem; font-weight: 600; cursor: pointer; font-size: 0.88rem;">Close</button>
+      `;
+
+      document.getElementById('client-details-modal').style.display = 'flex';
+    }
+
+    function closeClientDetailsModal() {
+      document.getElementById('client-details-modal').style.display = 'none';
+    }
+
+    function toggleDetailsSecret() {
+      const realEl = document.getElementById('details-secret-real');
+      const maskEl = document.getElementById('details-secret-mask');
+      const btnEl = document.getElementById('details-secret-toggle-btn');
+      if (!realEl || !maskEl || !btnEl) return;
+      const isHidden = realEl.style.display === 'none';
+      realEl.style.display = isHidden ? 'inline-block' : 'none';
+      maskEl.style.display = isHidden ? 'none' : 'inline-block';
+      btnEl.textContent = isHidden ? 'Hide' : 'Show';
+    }
+
+    function copyDetailsField(clientId, fieldKey, btn) {
+      const client = loadedClientsCache.find(c => c.id === clientId);
+      if (!client) return;
+      const value = client[fieldKey] !== undefined && client[fieldKey] !== null ? String(client[fieldKey]) : '';
+      copyToClipboardWithFeedback(value, btn, '📋');
+    }
+
+    function copyAllClientNotes(clientId, btn) {
+      const client = loadedClientsCache.find(c => c.id === clientId);
+      if (!client || !Array.isArray(client.notes) || client.notes.length === 0) return;
+      const formatted = client.notes
+        .map(n => `${n.label || 'Note'}: ${n.value || ''}`)
+        .join('\n');
+      copyToClipboardWithFeedback(formatted, btn, '📋 Copy All Notes');
     }
 
     // Custom Client Notes Modal Manager
