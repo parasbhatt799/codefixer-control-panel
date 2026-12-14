@@ -73,6 +73,47 @@ A centralized Super Admin Control Panel for monitoring, managing, and maintainin
 
 ---
 
+## 📡 Client Status & Payment Request API
+
+### `GET /api/clients/my-status`
+Public endpoint used by client panels to check subscription status, active payment QR details, and recent fund/payment request statuses (`pending`, `approved`, `rejected`) without requiring a Super Admin JWT login.
+
+**Headers:**
+- `X-Client-Identifier`: Registered Client UUID *(or `X-Client-Domain` / `?domain=...`)*
+
+**Example Response:**
+```json
+{
+  "client_id": "294f29f9-8dfb-4b38-a452-ab2478593ad2",
+  "name": "Payverse",
+  "domain": "https://example.com/",
+  "is_active": true,
+  "expires_at": "2026-10-25T14:07:21.962Z",
+  "grace_days": 3,
+  "monthly_fee": 1000,
+  "half_yearly_fee": 5000,
+  "yearly_fee": 10000,
+  "active_payment_method": {
+    "name": "GPay Business QR",
+    "upi_id": "example@okhdfcbank",
+    "qr_image_data": "data:image/png;base64,..."
+  },
+  "fund_requests": [
+    {
+      "id": "8e1c2b3a-4d5e-6f70-8192-aabbccddeeff",
+      "transaction_id": "TXN129381029",
+      "status": "pending",
+      "amount": 1000,
+      "plan_type": "monthly",
+      "created_at": "2026-12-14T10:00:00.000Z"
+    }
+  ]
+}
+```
+> Returns up to the 20 most recent `fund_requests` for that client ordered by `created_at` descending.
+
+---
+
 ## 🔒 Security & Privacy
 
 - Sensitive files such as `.env`, WhatsApp session auth (`.wwebjs_auth/`), and runtime state are ignored via `.gitignore` to prevent leaking credentials or confidential client data.

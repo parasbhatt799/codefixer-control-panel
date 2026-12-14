@@ -2017,9 +2017,9 @@ fetch('http://192.168.29.14:5000/api/fund-requests', {
             </div>
 
             <!-- Step 6 -->
-            <div class="docs-sec-title">૬. સસ્પેન્ડ અને ક્યૂઆર માહિતી મેળવવાની API (GET /api/clients/my-status)</div>
+            <div class="docs-sec-title">૬. સસ્પેન્ડ, ક્યૂઆર અને પેમેન્ટ રિક્વેસ્ટ સ્ટેટસ માહિતી મેળવવાની API (GET /api/clients/my-status)</div>
             <p class="docs-text">
-              ક્લાયન્ટ પેનલે પોતાના સર્વર અથવા ફ્રન્ટએન્ડ પરથી સુપર એડમિન પેનલના આ એન્ડપોઇન્ટ દ્વારા સિસ્ટમ સ્ટેટસ અને એક્ટિવ ક્યૂઆર કોડની માહિતી મેળવવાની રહેશે:
+              ક્લાયન્ટ પેનલે પોતાના સર્વર અથવા ફ્રન્ટએન્ડ પરથી સુપર એડમિન પેનલના આ એન્ડપોઇન્ટ દ્વારા સિસ્ટમ સ્ટેટસ, એક્ટિવ ક્યૂઆર કોડ અને પોતાની છેલ્લી પેમેન્ટ રિક્વેસ્ટ્સનું સ્ટેટસ (<code>fund_requests</code>: pending / approved / rejected) મેળવવાનું રહેશે:
             </p>
             <div class="docs-code-wrapper">
               <div class="docs-code-header">
@@ -2054,7 +2054,17 @@ fetch('http://192.168.29.14:5000/api/clients/my-status', {
       "name": "GPay Business QR",
       "upi_id": "jigs.vanani-2@okhdfcbank",
       "qr_image_data": "data:image/png;base64,iVBORw0KGgoAAA..."
-    }
+    },
+    "fund_requests": [
+      {
+        "id": "8e1c2b3a-4d5e-6f70-8192-aabbccddeeff",
+        "transaction_id": "TXN129381029",
+        "status": "pending", // 'pending' | 'approved' | 'rejected'
+        "amount": 1500,
+        "plan_type": "monthly", // 'monthly' | 'half_yearly' | 'yearly'
+        "created_at": "2026-12-14T10:00:00.000Z"
+      }
+    ]
   }
   */
 })
@@ -2064,7 +2074,7 @@ fetch('http://192.168.29.14:5000/api/clients/my-status', {
             <!-- Step 7 -->
             <div class="docs-sec-title">૭. રીએક્ટ / ટાઇપસ્ક્રીપ્ટ ઇન્ટિગ્રેશન (React/TypeScript Hook)</div>
             <p class="docs-text">
-              જો ક્લાયન્ટ ફ્રન્ટએન્ડ React/TypeScript માં હોય, તો ઓટોમેટિક સ્ટેટસ વેરીફીકેશન અને સસ્પેન્ડ પેજ રીડાયરેક્શન માટે આ કસ્ટમ હૂકનો ઉપયોગ કરો:
+              જો ક્લાયન્ટ ફ્રન્ટએન્ડ React/TypeScript માં હોય, તો ઓટોમેટિક સ્ટેટસ વેરીફીકેશન, પેમેન્ટ રિક્વેસ્ટ સ્ટેટસ (<code>fundRequests</code>) અને સસ્પેન્ડ પેજ રીડાયરેક્શન માટે આ કસ્ટમ હૂકનો ઉપયોગ કરો:
             </p>
             <div class="docs-code-wrapper">
               <div class="docs-code-header">
@@ -2076,6 +2086,7 @@ fetch('http://192.168.29.14:5000/api/clients/my-status', {
 export function useSystemStatus(clientId: string) {
   const [isActive, setIsActive] = useState<boolean>(true);
   const [paymentMethod, setPaymentMethod] = useState<any>(null);
+  const [fundRequests, setFundRequests] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
@@ -2088,6 +2099,7 @@ export function useSystemStatus(clientId: string) {
         if (response.ok) {
           setIsActive(data.is_active);
           setPaymentMethod(data.active_payment_method);
+          setFundRequests(data.fund_requests || []);
         }
       } catch (err) {
         console.error("System check failed", err);
@@ -2102,7 +2114,7 @@ export function useSystemStatus(clientId: string) {
     return () => clearInterval(interval);
   }, [clientId]);
 
-  return { isActive, paymentMethod, loading };
+  return { isActive, paymentMethod, fundRequests, loading };
 }</code>
             </div>
 
