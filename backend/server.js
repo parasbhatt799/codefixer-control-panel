@@ -463,13 +463,26 @@ app.delete('/api/clients/:id', roleGuard(['super_admin']), async (req, res) => {
 // FUND REQUESTS API ROUTES
 // -------------------------------------------------------------
 
-// List all fund/payment requests
+// List all fund/payment requests (metadata only; receipt fetched on demand)
 app.get('/api/fund-requests', async (req, res) => {
   try {
     const requests = await db.getFundRequests();
     res.json(requests);
   } catch (error) {
     res.status(500).json({ error: 'Failed to fetch fund requests from Supabase' });
+  }
+});
+
+// Fetch receipt_url on demand for a single fund request (keeps bulk list lightweight)
+app.get('/api/fund-requests/:id/receipt', async (req, res) => {
+  try {
+    const request = await db.getFundRequestById(req.params.id);
+    if (!request) {
+      return res.status(404).json({ error: 'Fund request not found' });
+    }
+    res.json({ receipt_url: request.receipt_url || '' });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to fetch receipt' });
   }
 });
 
@@ -992,8 +1005,10 @@ app.get('/api/fund-requests/:id/invoice', async (req, res) => {
 // Comprehensive Revenue Analytics & Business Intelligence Engine
 app.get('/api/analytics/summary', async (req, res) => {
   try {
-    const clients = await db.getClients();
-    const fundRequests = await db.getFundRequests();
+    const [clients, fundRequests] = await Promise.all([
+      db.getClients(),
+      db.getFundRequestsSummary()
+    ]);
 
     const approvedRequests = (fundRequests || []).filter(r => r.status === 'approved');
 
@@ -1375,7 +1390,7 @@ function recordNotif(key) {
 }
 
 function startExpiryScheduler() {
-  console.log('Expiry Auto-Suspension & WhatsApp Reminder Engine initialized (Checks run every 1 minute).');
+  console.log('Expiry Auto-Suspension & WhatsApp Reminder Engine initialized (Checks run every 15 minutes).');
   
   setInterval(async () => {
     try {
@@ -1468,7 +1483,7 @@ function startExpiryScheduler() {
     } catch (error) {
       console.error('Error in Expiry Scheduler interval check:', error.message);
     }
-  }, 60 * 1000); 
+  }, 15 * 60 * 1000); 
 }
 
 

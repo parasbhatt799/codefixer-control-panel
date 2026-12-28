@@ -12,6 +12,51 @@ const path = require('path');
 const CONTACTS_FILE = path.join(__dirname, 'client_contacts.json');
 const AUDIT_LOGS_FILE = path.join(__dirname, 'audit_logs.json');
 
+// In-memory TTL cache to minimize Supabase egress (invalidated immediately on writes)
+const CACHE_TTL = {
+  CLIENTS: 10 * 60 * 1000,       // 10 minutes
+  PAYMENT_METHOD: 30 * 60 * 1000,// 30 minutes (Base64 QR images are heavy)
+  FUND_REQUESTS: 5 * 60 * 1000,  // 5 minutes
+  AUDIT_LOGS: 60 * 1000,         // 1 minute
+  ADMIN_NOTES: 10 * 60 * 1000    // 10 minutes
+};
+
+const memCache = {
+  clients: { data: null, expiresAt: 0 },
+  clientsById: new Map(),
+  activePaymentMethod: { data: undefined, expiresAt: 0 },
+  paymentMethods: { data: null, expiresAt: 0 },
+  fundRequests: { data: null, expiresAt: 0 },
+  fundRequestsSummary: { data: null, expiresAt: 0 },
+  fundRequestsByClient: new Map(),
+  auditLogs: new Map(),
+  adminNotes: { data: null, expiresAt: 0 }
+};
+
+function invalidateClientsCache() {
+  memCache.clients = { data: null, expiresAt: 0 };
+  memCache.clientsById.clear();
+}
+
+function invalidatePaymentMethodsCache() {
+  memCache.activePaymentMethod = { data: undefined, expiresAt: 0 };
+  memCache.paymentMethods = { data: null, expiresAt: 0 };
+}
+
+function invalidateFundRequestsCache(clientId = null) {
+  memCache.fundRequests = { data: null, expiresAt: 0 };
+  memCache.fundRequestsSummary = { data: null, expiresAt: 0 };
+  if (clientId) {
+    for (const key of memCache.fundRequestsByClient.keys()) {
+      if (key.startsWith(`${clientId}:`)) {
+        memCache.fundRequestsByClient.delete(key);
+      }
+    }
+  } else {
+    memCache.fundRequestsByClient.clear();
+  }
+}
+
 function getLocalAuditLogs() {
   try {
     if (fs.existsSync(AUDIT_LOGS_FILE)) {
@@ -68,6 +113,11 @@ function deleteContactPhone(clientId) {
 const db = {
   // CLIENT METHODS
   getClients: async () => {
+    const now = Date.now();
+    if (memCache.clients.data && now < memCache.clients.expiresAt) {
+      return memCache.clients.data;
+    }
+
     const { data, error } = await supabase
       .from('clients')
       .select('*')
@@ -79,14 +129,29 @@ const db = {
     }
 
     const contacts = getContactsMap();
-    return (data || []).map(client => ({
+    const mapped = (data || []).map(client => ({
       ...client,
       phone: contacts[client.id] || client.phone || '',
       notes: Array.isArray(client.notes) ? client.notes : []
     }));
+
+    memCache.clients = { data: mapped, expiresAt: now + CACHE_TTL.CLIENTS };
+    mapped.forEach(c => memCache.clientsById.set(c.id, { data: c, expiresAt: now + CACHE_TTL.CLIENTS }));
+    return mapped;
   },
 
   getClientById: async (id) => {
+    const now = Date.now();
+    if (memCache.clients.data && now < memCache.clients.expiresAt) {
+      const fromList = memCache.clients.data.find(c => c.id === id);
+      if (fromList) return fromList;
+    }
+
+    const cachedSingle = memCache.clientsById.get(id);
+    if (cachedSingle && now < cachedSingle.expiresAt) {
+      return cachedSingle.data;
+    }
+
     const { data, error } = await supabase
       .from('clients')
       .select('*')
@@ -100,11 +165,13 @@ const db = {
     if (!data) return null;
 
     const contacts = getContactsMap();
-    return {
+    const mapped = {
       ...data,
       phone: contacts[data.id] || data.phone || '',
       notes: Array.isArray(data.notes) ? data.notes : []
     };
+    memCache.clientsById.set(id, { data: mapped, expiresAt: now + CACHE_TTL.CLIENTS });
+    return mapped;
   },
 
   addClient: async (clientData) => {
@@ -137,9 +204,11 @@ const db = {
       saveContactPhone(data.id, clientData.phone);
     }
 
+    invalidateClientsCache();
     return {
       ...data,
-      phone: clientData.phone || ''
+      phone: clientData.phone || '',
+      notes: Array.isArray(data.notes) ? data.notes : []
     };
   },
 
@@ -161,6 +230,7 @@ const db = {
       throw error;
     }
 
+    invalidateClientsCache();
     const contacts = getContactsMap();
     return {
       ...data,
@@ -201,6 +271,7 @@ const db = {
       saveContactPhone(id, clientData.phone);
     }
 
+    invalidateClientsCache();
     const contacts = getContactsMap();
     return {
       ...data,
@@ -231,6 +302,7 @@ const db = {
       throw error;
     }
 
+    invalidateClientsCache();
     const contacts = getContactsMap();
     return {
       ...data,
@@ -250,24 +322,59 @@ const db = {
       throw error;
     }
     deleteContactPhone(id);
+    invalidateClientsCache();
     return true;
   },
 
   // FUND REQUEST METHODS
   getFundRequests: async () => {
+    const now = Date.now();
+    if (memCache.fundRequests.data && now < memCache.fundRequests.expiresAt) {
+      return memCache.fundRequests.data;
+    }
+
+    // Omit heavy receipt_url Base64 blobs from bulk list; fetched on-demand via /receipt
     const { data, error } = await supabase
       .from('fund_requests')
-      .select('*, clients(name, domain)')
+      .select('id, client_id, amount, transaction_id, plan_type, status, created_at, clients(name, domain)')
       .order('created_at', { ascending: false });
 
     if (error) {
       console.error('Error fetching fund requests from Supabase:', error.message);
       throw error;
     }
-    return data;
+    const result = data || [];
+    memCache.fundRequests = { data: result, expiresAt: now + CACHE_TTL.FUND_REQUESTS };
+    return result;
+  },
+
+  getFundRequestsSummary: async () => {
+    const now = Date.now();
+    if (memCache.fundRequestsSummary.data && now < memCache.fundRequestsSummary.expiresAt) {
+      return memCache.fundRequestsSummary.data;
+    }
+
+    const { data, error } = await supabase
+      .from('fund_requests')
+      .select('id, amount, plan_type, status, created_at');
+
+    if (error) {
+      console.error('Error fetching fund requests summary from Supabase:', error.message);
+      throw error;
+    }
+    const result = data || [];
+    memCache.fundRequestsSummary = { data: result, expiresAt: now + CACHE_TTL.FUND_REQUESTS };
+    return result;
   },
 
   getFundRequestsByClientId: async (clientId, limit = 20) => {
+    const now = Date.now();
+    const cacheKey = `${clientId}:${limit}`;
+    const cached = memCache.fundRequestsByClient.get(cacheKey);
+    if (cached && now < cached.expiresAt) {
+      return cached.data;
+    }
+
     const { data, error } = await supabase
       .from('fund_requests')
       .select('id, transaction_id, status, amount, plan_type, created_at')
@@ -279,7 +386,9 @@ const db = {
       console.error(`Error fetching fund requests for client ${clientId} from Supabase:`, error.message);
       return [];
     }
-    return data || [];
+    const result = data || [];
+    memCache.fundRequestsByClient.set(cacheKey, { data: result, expiresAt: now + CACHE_TTL.FUND_REQUESTS });
+    return result;
   },
 
   getFundRequestById: async (id) => {
@@ -316,6 +425,7 @@ const db = {
       console.error('Error inserting fund request into Supabase:', error.message);
       throw error;
     }
+    invalidateFundRequestsCache(requestData.client_id);
     return data;
   },
 
@@ -331,11 +441,17 @@ const db = {
       console.error(`Error updating fund request ${id} status in Supabase:`, error.message);
       throw error;
     }
+    invalidateFundRequestsCache(data?.client_id || null);
     return data;
   },
 
   // PAYMENT METHODS (QR CODE CONFIGURATIONS)
   getPaymentMethods: async () => {
+    const now = Date.now();
+    if (memCache.paymentMethods.data && now < memCache.paymentMethods.expiresAt) {
+      return memCache.paymentMethods.data;
+    }
+
     const { data, error } = await supabase
       .from('payment_methods')
       .select('*')
@@ -345,10 +461,17 @@ const db = {
       console.error('Error fetching payment methods from Supabase:', error.message);
       throw error;
     }
-    return data;
+    const result = data || [];
+    memCache.paymentMethods = { data: result, expiresAt: now + CACHE_TTL.PAYMENT_METHOD };
+    return result;
   },
 
   getActivePaymentMethod: async () => {
+    const now = Date.now();
+    if (memCache.activePaymentMethod.data !== undefined && now < memCache.activePaymentMethod.expiresAt) {
+      return memCache.activePaymentMethod.data;
+    }
+
     const { data, error } = await supabase
       .from('payment_methods')
       .select('*')
@@ -359,6 +482,7 @@ const db = {
       console.error('Error fetching active payment method from Supabase:', error.message);
       return null;
     }
+    memCache.activePaymentMethod = { data: data || null, expiresAt: now + CACHE_TTL.PAYMENT_METHOD };
     return data;
   },
 
@@ -380,6 +504,7 @@ const db = {
       console.error('Error inserting payment method into Supabase:', error.message);
       throw error;
     }
+    invalidatePaymentMethodsCache();
     return data;
   },
 
@@ -407,6 +532,7 @@ const db = {
       console.error(`Error activating payment method ${id} in Supabase:`, activateError.message);
       throw activateError;
     }
+    invalidatePaymentMethodsCache();
     return data;
   },
 
@@ -420,6 +546,7 @@ const db = {
       console.error(`Error deleting payment method ${id} from Supabase:`, error.message);
       throw error;
     }
+    invalidatePaymentMethodsCache();
     return true;
   },
 
@@ -480,10 +607,17 @@ const db = {
     } catch (e) {
       saveLocalAuditLog(logEntry);
     }
+    memCache.auditLogs.clear();
     return logEntry;
   },
 
   getAuditLogs: async (limit = 50) => {
+    const now = Date.now();
+    const cached = memCache.auditLogs.get(limit);
+    if (cached && now < cached.expiresAt) {
+      return cached.data;
+    }
+
     try {
       const { data, error } = await supabase
         .from('audit_logs')
@@ -491,6 +625,7 @@ const db = {
         .order('created_at', { ascending: false })
         .limit(limit);
       if (!error && data && data.length > 0) {
+        memCache.auditLogs.set(limit, { data, expiresAt: now + CACHE_TTL.AUDIT_LOGS });
         return data;
       }
     } catch (e) {}
@@ -499,6 +634,11 @@ const db = {
 
   // ADMIN NOTES / PROMPTS METHODS (Supabase `admin_notes` table)
   getAdminNotes: async () => {
+    const now = Date.now();
+    if (memCache.adminNotes.data && now < memCache.adminNotes.expiresAt) {
+      return memCache.adminNotes.data;
+    }
+
     const { data, error } = await supabase
       .from('admin_notes')
       .select('*')
@@ -508,7 +648,9 @@ const db = {
       console.error('Error fetching admin notes from Supabase:', error.message);
       throw error;
     }
-    return data || [];
+    const result = data || [];
+    memCache.adminNotes = { data: result, expiresAt: now + CACHE_TTL.ADMIN_NOTES };
+    return result;
   },
 
   addAdminNote: async ({ title, content }) => {
@@ -528,6 +670,7 @@ const db = {
       console.error('Error adding admin note to Supabase:', error.message);
       throw error;
     }
+    memCache.adminNotes = { data: null, expiresAt: 0 };
     return data;
   },
 
@@ -547,6 +690,7 @@ const db = {
       console.error(`Error updating admin note ${id} in Supabase:`, error.message);
       throw error;
     }
+    memCache.adminNotes = { data: null, expiresAt: 0 };
     return data;
   },
 
@@ -560,6 +704,7 @@ const db = {
       console.error(`Error deleting admin note ${id} from Supabase:`, error.message);
       throw error;
     }
+    memCache.adminNotes = { data: null, expiresAt: 0 };
     return true;
   }
 };

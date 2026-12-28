@@ -3870,10 +3870,24 @@ class SuperAdminService {
       });
     }
 
-    function openReceiptByIndex(index) {
+    async function openReceiptByIndex(index) {
       const req = currentRequests[index];
-      if (req && req.receipt_url) {
+      if (!req) return;
+      if (req.receipt_url) {
         viewReceipt(req.receipt_url);
+        return;
+      }
+      try {
+        const response = await authFetch(`${API_BASE}/fund-requests/${req.id}/receipt`);
+        const data = await response.json();
+        if (response.ok && data.receipt_url) {
+          req.receipt_url = data.receipt_url;
+          viewReceipt(req.receipt_url);
+        } else {
+          showToast(data.error || 'Receipt not available', 'warning');
+        }
+      } catch (err) {
+        showToast('Failed to load receipt', 'danger');
       }
     }
 
