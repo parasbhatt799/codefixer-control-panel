@@ -196,11 +196,73 @@ async function sendWebhookToggle(client, is_active) {
 // CLIENT PROFILE API ROUTES
 // -------------------------------------------------------------
 
-// Get all client configurations
+function buildApprovedFundsStats(fundRequests) {
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth();
+  const statsByClientId = {};
+  let totalApprovedAmount = 0;
+  let totalApprovedCount = 0;
+  let thisMonthApprovedAmount = 0;
+
+  (fundRequests || []).forEach(req => {
+    if (req.status !== 'approved') return;
+    const amount = parseFloat(req.amount) || 0;
+    totalApprovedAmount += amount;
+    totalApprovedCount += 1;
+
+    const reqDate = req.created_at ? new Date(req.created_at) : null;
+    const isThisMonth = reqDate && reqDate.getFullYear() === currentYear && reqDate.getMonth() === currentMonth;
+    if (isThisMonth) {
+      thisMonthApprovedAmount += amount;
+    }
+
+    if (req.client_id) {
+      if (!statsByClientId[req.client_id]) {
+        statsByClientId[req.client_id] = {
+          approved_total: 0,
+          approved_count: 0,
+          approved_this_month: 0
+        };
+      }
+      statsByClientId[req.client_id].approved_total += amount;
+      statsByClientId[req.client_id].approved_count += 1;
+      if (isThisMonth) {
+        statsByClientId[req.client_id].approved_this_month += amount;
+      }
+    }
+  });
+
+  return {
+    totalApprovedAmount,
+    totalApprovedCount,
+    thisMonthApprovedAmount,
+    statsByClientId
+  };
+}
+
+// Get all client configurations (enriched with per-portal approved fund totals)
 app.get('/api/clients', async (req, res) => {
   try {
-    const clients = await db.getClients();
-    res.json(clients);
+    const [clients, fundRequests] = await Promise.all([
+      db.getClients(),
+      db.getFundRequestsSummary()
+    ]);
+    const { statsByClientId } = buildApprovedFundsStats(fundRequests);
+    const enriched = clients.map(client => {
+      const s = statsByClientId[client.id] || {
+        approved_total: 0,
+        approved_count: 0,
+        approved_this_month: 0
+      };
+      return {
+        ...client,
+        approved_total: s.approved_total,
+        approved_count: s.approved_count,
+        approved_this_month: s.approved_this_month
+      };
+    });
+    res.json(enriched);
   } catch (error) {
     res.status(500).json({ error: 'Failed to retrieve clients from Supabase' });
   }
@@ -1012,30 +1074,45 @@ app.get('/api/analytics/summary', async (req, res) => {
 
     const approvedRequests = (fundRequests || []).filter(r => r.status === 'approved');
 
-    // 1. All-Time Revenue
-    const allTimeRevenue = approvedRequests.reduce((sum, r) => sum + (parseFloat(r.amount) || 0), 0);
+    const {
+      totalApprovedAmount: allTimeRevenue,
+      totalApprovedCount,
+      thisMonthApprovedAmount: currentMonthRevenue,
+      statsByClientId
+    } = buildApprovedFundsStats(fundRequests);
 
-    // 2. Current Month & Last Month Revenue
+    // Last Month Revenue
     const now = new Date();
     const currentYear = now.getFullYear();
     const currentMonth = now.getMonth(); // 0-11
-
-    let currentMonthRevenue = 0;
     let lastMonthRevenue = 0;
 
     approvedRequests.forEach(r => {
       if (!r.created_at) return;
       const date = new Date(r.created_at);
       const amount = parseFloat(r.amount) || 0;
-      if (date.getFullYear() === currentYear && date.getMonth() === currentMonth) {
-        currentMonthRevenue += amount;
-      } else if (
+      if (
         (date.getFullYear() === currentYear && date.getMonth() === currentMonth - 1) ||
         (currentMonth === 0 && date.getFullYear() === currentYear - 1 && date.getMonth() === 11)
       ) {
         lastMonthRevenue += amount;
       }
     });
+
+    const portalRevenue = clients
+      .map(c => {
+        const s = statsByClientId[c.id] || { approved_total: 0, approved_count: 0, approved_this_month: 0 };
+        return {
+          id: c.id,
+          name: c.name,
+          domain: c.domain,
+          is_active: c.is_active,
+          approved_total: s.approved_total,
+          approved_count: s.approved_count,
+          approved_this_month: s.approved_this_month
+        };
+      })
+      .sort((a, b) => b.approved_total - a.approved_total || a.name.localeCompare(b.name));
 
     // 3. Monthly Recurring Revenue (MRR) & Annual Recurring Revenue (ARR)
     const activeClients = clients.filter(c => c.is_active);
@@ -1115,6 +1192,7 @@ app.get('/api/analytics/summary', async (req, res) => {
     res.json({
       summary: {
         allTimeRevenue,
+        totalApprovedCount,
         currentMonthRevenue,
         lastMonthRevenue,
         mrr,
@@ -1123,6 +1201,7 @@ app.get('/api/analytics/summary', async (req, res) => {
         activeClients: activeClients.length,
         suspendedClients: clients.length - activeClients.length
       },
+      portalRevenue,
       monthlyTrend,
       planDistribution: {
         counts: planCounts,

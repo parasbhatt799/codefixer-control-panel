@@ -356,7 +356,7 @@ const db = {
 
     const { data, error } = await supabase
       .from('fund_requests')
-      .select('id, amount, plan_type, status, created_at');
+      .select('id, client_id, amount, plan_type, status, created_at');
 
     if (error) {
       console.error('Error fetching fund requests summary from Supabase:', error.message);
