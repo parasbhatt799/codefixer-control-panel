@@ -1432,6 +1432,302 @@
     .btn-reject:active {
       transform: translateY(0) !important;
     }
+
+    /* ------------------------------------------------------------- */
+    /* COMPREHENSIVE MOBILE & TABLET RESPONSIVE STYLES               */
+    /* ------------------------------------------------------------- */
+    html, body {
+      overflow-x: hidden;
+    }
+
+    @media (max-width: 1024px) {
+      .qr-manager-grid,
+      .analytics-charts-grid,
+      .whatsapp-grid {
+        grid-template-columns: 1fr !important;
+        gap: 1.5rem !important;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 1rem !important;
+      }
+
+      .app-header {
+        margin-bottom: 1.5rem;
+        gap: 1rem;
+      }
+
+      .brand-box {
+        gap: 0.75rem;
+      }
+
+      .brand-logo-gem {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+      }
+
+      .brand-title {
+        font-size: 1.3rem !important;
+      }
+
+      .brand-desc {
+        font-size: 0.8rem !important;
+      }
+
+      .admin-session-box {
+        flex-wrap: wrap;
+        gap: 0.65rem;
+      }
+
+      .admin-profile-pill {
+        flex: 1;
+        min-width: 0;
+        padding: 0.45rem 0.75rem;
+      }
+
+      .admin-user-row {
+        flex-wrap: wrap;
+      }
+
+      .header-logout-btn {
+        padding: 0.5rem 0.9rem;
+        height: auto;
+        font-size: 0.8rem;
+      }
+
+      .header-nav-strip {
+        padding: 0.4rem !important;
+        gap: 0.5rem !important;
+      }
+
+      .nav-tabs {
+        flex-wrap: nowrap !important;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 0.15rem;
+        scrollbar-width: none;
+      }
+
+      .nav-tabs::-webkit-scrollbar {
+        display: none;
+      }
+
+      .nav-tab {
+        padding: 0.55rem 0.85rem !important;
+        font-size: 0.82rem !important;
+        flex-shrink: 0;
+      }
+
+      .nav-extra-status {
+        font-size: 0.72rem;
+        padding: 0.35rem 0.75rem;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.85rem !important;
+        margin-bottom: 1.5rem !important;
+      }
+
+      .stat-card {
+        padding: 1rem 1.05rem !important;
+        gap: 0.75rem !important;
+        border-radius: 16px !important;
+      }
+
+      .stat-icon-wrapper {
+        width: 40px !important;
+        height: 40px !important;
+        border-radius: 11px !important;
+      }
+
+      .stat-val {
+        font-size: 1.45rem !important;
+      }
+
+      .form-section,
+      .docs-container,
+      .panel {
+        padding: 1.15rem !important;
+        border-radius: 16px !important;
+      }
+
+      .client-card {
+        grid-template-columns: 1fr !important;
+        padding: 1.2rem !important;
+        gap: 1.2rem !important;
+        border-radius: 18px !important;
+      }
+
+      .client-name-row {
+        flex-wrap: wrap;
+        gap: 0.4rem 0.75rem !important;
+      }
+
+      .client-actions-panel {
+        border-left: none !important;
+        padding-left: 0 !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+        padding-top: 1rem !important;
+        align-items: stretch !important;
+      }
+
+      .property-grid {
+        grid-template-columns: 1fr !important;
+        gap: 0.3rem 0 !important;
+      }
+
+      .property-grid > span {
+        margin-top: 0.4rem;
+      }
+
+      .property-grid > span:first-child {
+        margin-top: 0;
+      }
+
+      .audit-trail-header,
+      .renewal-header-row {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 0.75rem !important;
+      }
+
+      .audit-log-item {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 0.5rem !important;
+      }
+
+      .audit-log-meta {
+        flex-wrap: wrap !important;
+      }
+
+      .audit-log-time {
+        margin-left: 0 !important;
+        text-align: left !important;
+        display: flex;
+        gap: 0.5rem;
+      }
+
+      .renewal-timeline-item {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 0.85rem !important;
+        padding: 0.9rem 1rem !important;
+      }
+
+      .renewal-meta-row {
+        flex-wrap: wrap !important;
+        gap: 0.35rem 0.85rem !important;
+      }
+
+      .renewal-actions-row {
+        width: 100%;
+        flex-wrap: wrap;
+      }
+
+      .modal-card {
+        padding: 1.15rem !important;
+        border-radius: 16px !important;
+        max-height: 92vh !important;
+      }
+
+      .modal-close-btn {
+        top: 0.75rem !important;
+        right: 0.75rem !important;
+        width: 30px !important;
+        height: 30px !important;
+        font-size: 0.9rem !important;
+      }
+
+      .details-kv-grid {
+        grid-template-columns: 1fr !important;
+        gap: 0.3rem !important;
+      }
+
+      .details-note-row {
+        grid-template-columns: 1fr auto !important;
+        gap: 0.35rem 0.5rem !important;
+      }
+
+      .details-note-row > span {
+        grid-column: 1 / -1;
+      }
+
+      .notes-modal-header-row {
+        display: none !important;
+      }
+
+      .note-field-row {
+        grid-template-columns: 1fr !important;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 10px;
+        padding: 0.65rem;
+      }
+
+      .toast-container {
+        bottom: 1rem;
+        right: 1rem;
+        left: 1rem;
+      }
+
+      .toast {
+        min-width: 0 !important;
+        width: 100%;
+        padding: 0.85rem 1rem;
+        font-size: 0.85rem;
+      }
+
+      #login-title-mantra {
+        font-size: 2.1rem !important;
+        letter-spacing: 3px !important;
+        margin-bottom: 1.25rem !important;
+      }
+
+      .login-container-box {
+        margin: 0 1rem !important;
+        width: calc(100% - 2rem) !important;
+        padding: 1.75rem 1.25rem !important;
+        border-radius: 22px !important;
+      }
+
+      #admin-notes-search {
+        min-width: 0 !important;
+        width: 100% !important;
+      }
+
+      .docs-code {
+        font-size: 0.78rem !important;
+        padding: 0.85rem !important;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .stats-grid {
+        grid-template-columns: 1fr !important;
+      }
+
+      .dashboard-layout .form-grid {
+        grid-template-columns: 1fr !important;
+      }
+
+      .dashboard-layout .input-full,
+      .form-submit-row {
+        grid-column: span 1 !important;
+      }
+
+      .form-submit-row {
+        flex-direction: column;
+      }
+
+      #portal-funds-grid {
+        grid-template-columns: 1fr !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1440,8 +1736,8 @@
   <canvas id="galaxy-canvas"></canvas>
 
   <!-- Auth Wrapper Panel (Login Screen) -->
-  <div id="login-screen" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; width: 100vw; position: fixed; top: 0; left: 0; background: transparent; z-index: 2000;">
-    <div style="font-size: 3.5rem; font-weight: 800; background: linear-gradient(135deg, #cbd5e1, #a78bfa, #3b82f6, #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-align: center; margin-bottom: 2.25rem; letter-spacing: 6px; text-shadow: 0 0 25px rgba(167, 139, 250, 0.45); animation: pulseGlow 4s ease-in-out infinite; font-family: 'Outfit', sans-serif;">
+  <div id="login-screen" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; width: 100vw; position: fixed; top: 0; left: 0; background: transparent; z-index: 2000; overflow-y: auto; padding: 1.25rem 0;">
+    <div id="login-title-mantra" style="font-size: 3.5rem; font-weight: 800; background: linear-gradient(135deg, #cbd5e1, #a78bfa, #3b82f6, #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-align: center; margin-bottom: 2.25rem; letter-spacing: 6px; text-shadow: 0 0 25px rgba(167, 139, 250, 0.45); animation: pulseGlow 4s ease-in-out infinite; font-family: 'Outfit', sans-serif;">
       अहं ब्रह्मास्मि
     </div>
     <div class="login-container-box">
@@ -1719,7 +2015,7 @@
                   <label for="client-phone">WhatsApp Mobile Number (With Country Code)</label>
                   <input type="tel" id="client-phone" placeholder="e.g. 919876543210 or 9876543210">
                 </div>
-                <div style="display: flex; gap: 0.5rem; grid-column: span 2; margin-top: 0.5rem;">
+                <div class="form-submit-row" style="display: flex; gap: 0.5rem; grid-column: span 2; margin-top: 0.5rem;">
                   <button type="submit" class="btn-primary" id="form-submit-btn" style="flex: 1;">Register Client</button>
                   <button type="button" class="btn-secondary" id="cancel-edit-btn" style="display: none; background: rgba(255,255,255,0.05); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 10px; padding: 0.75rem 1.5rem; font-weight: 600; cursor: pointer; height: 44px;" onclick="cancelEditClient()">Cancel</button>
                 </div>
@@ -1738,7 +2034,7 @@
 
         <!-- Activity & Security Audit Trail Section -->
         <div style="margin-top: 2.5rem; background: rgba(15, 23, 42, 0.45); border: 1px solid var(--border-color); border-radius: 16px; padding: 1.75rem; backdrop-filter: blur(12px);">
-          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 1rem; margin-bottom: 1.25rem;">
+          <div class="audit-trail-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 1rem; margin-bottom: 1.25rem;">
             <div>
               <h3 style="font-size: 1.25rem; font-weight: 700; color: #f8fafc; display: flex; align-items: center; gap: 0.5rem;">
                 <span>🛡️ Security & Activity Audit Trail</span>
@@ -1769,8 +2065,8 @@
             </p>
           </div>
 
-          <div class="table-container" style="background: rgba(15, 23, 42, 0.4); border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; margin-top: 1rem;">
-            <table>
+          <div class="table-container" style="background: rgba(15, 23, 42, 0.4); border: 1px solid var(--border-color); border-radius: 12px; overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 1rem;">
+            <table style="min-width: 720px;">
               <thead>
                 <tr>
                   <th>
@@ -1827,7 +2123,7 @@
 
       <!-- TAB 3: QR CODE CONFIGURATIONS MANAGER -->
       <div id="qr-view" class="view-content">
-        <div class="docs-container" style="display: grid; grid-template-columns: 1fr 2fr; gap: 2.5rem;">
+        <div class="docs-container qr-manager-grid" style="display: grid; grid-template-columns: 1fr 2fr; gap: 2.5rem;">
           
           <!-- Add QR Configuration Form -->
           <div style="background: rgba(15, 23, 42, 0.4); border: 1px solid var(--border-color); padding: 1.75rem; border-radius: 16px; height: fit-content; backdrop-filter: blur(12px);">
@@ -2282,7 +2578,7 @@ class SuperAdminService {
         </div>
 
         <!-- Middle Charts Grid (Revenue Trend + Plan Distribution) -->
-        <div style="display: grid; grid-template-columns: 2fr 1.2fr; gap: 1.5rem; margin-bottom: 2rem;">
+        <div class="analytics-charts-grid" style="display: grid; grid-template-columns: 2fr 1.2fr; gap: 1.5rem; margin-bottom: 2rem;">
           
           <!-- Revenue Trend Area Chart -->
           <div style="background: rgba(15, 23, 42, 0.45); border: 1px solid var(--border-color); border-radius: 16px; padding: 1.5rem; backdrop-filter: blur(12px);">
@@ -2316,7 +2612,7 @@ class SuperAdminService {
 
         <!-- Bottom: Upcoming Renewals Timeline Calendar -->
         <div style="background: rgba(15, 23, 42, 0.45); border: 1px solid var(--border-color); border-radius: 16px; padding: 1.75rem; backdrop-filter: blur(12px);">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 1rem;">
+          <div class="renewal-header-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 1rem;">
             <div>
               <h3 style="font-size: 1.25rem; font-weight: 700; color: #f8fafc; display: flex; align-items: center; gap: 0.5rem;">
                 <span>📅 Upcoming Subscription Renewals Timeline</span>
@@ -2340,7 +2636,7 @@ class SuperAdminService {
 
       <!-- TAB 5: WHATSAPP AUTOMATION VIEW -->
       <div id="whatsapp-view" class="view-content">
-        <div class="docs-container" style="display: grid; grid-template-columns: 1.1fr 1fr; gap: 2rem;">
+        <div class="docs-container whatsapp-grid" style="display: grid; grid-template-columns: 1.1fr 1fr; gap: 2rem;">
           
           <!-- Column 1: Connection & QR Code Box -->
           <div style="background: rgba(15, 23, 42, 0.4); border: 1px solid var(--border-color); padding: 1.75rem; border-radius: 16px; height: fit-content; backdrop-filter: blur(12px); display: flex; flex-direction: column; gap: 1.25rem;">
@@ -2530,16 +2826,16 @@ class SuperAdminService {
             </div>
           </div>
 
-          <div id="admin-notes-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 1.25rem;"></div>
+          <div id="admin-notes-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 1.25rem;"></div>
         </div>
       </div>
     </div>
   </div>
 
   <!-- Receipt Preview Modal -->
-  <div id="receipt-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.85); z-index: 4000; align-items: center; justify-content: center; backdrop-filter: blur(10px);">
-    <div style="position: relative; max-width: 90%; max-height: 90%; background: #0f172a; padding: 1.5rem; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.1); display: flex; flex-direction: column; gap: 1rem; align-items: center; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);">
-      <button onclick="closeReceiptModal()" style="position: absolute; top: -15px; right: -15px; width: 36px; height: 36px; border-radius: 50%; background: #ef4444; border: none; color: white; font-weight: bold; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(239, 68, 68, 0.45); transition: transform 0.2s ease;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">✕</button>
+  <div id="receipt-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.85); z-index: 4000; align-items: center; justify-content: center; backdrop-filter: blur(10px); padding: 1rem;">
+    <div class="modal-card" style="position: relative; width: 100%; max-width: 680px; max-height: 90vh; background: #0f172a; padding: 1.5rem; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.1); display: flex; flex-direction: column; gap: 1rem; align-items: center; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);">
+      <button class="modal-close-btn" onclick="closeReceiptModal()" style="position: absolute; top: -15px; right: -15px; width: 36px; height: 36px; border-radius: 50%; background: #ef4444; border: none; color: white; font-weight: bold; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(239, 68, 68, 0.45); transition: transform 0.2s ease;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">✕</button>
       <div style="font-weight: 600; font-size: 1.1rem; color: #f8fafc; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 0.5rem; width: 100%; text-align: center;">Receipt Preview</div>
       <img id="modal-receipt-img" src="" alt="Receipt" style="max-width: 100%; max-height: 70vh; object-fit: contain; border-radius: 8px; background: #070a12; border: 1px solid rgba(255,255,255,0.05);">
       <div style="display: flex; gap: 1rem; width: 100%; justify-content: center; margin-top: 0.5rem;">
@@ -2551,8 +2847,8 @@ class SuperAdminService {
 
   <!-- Client Custom Notes Modal -->
   <div id="notes-modal" onclick="if (event.target === this) closeNotesModal()" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.8); z-index: 4100; align-items: center; justify-content: center; backdrop-filter: blur(10px); padding: 1rem;">
-    <div style="position: relative; width: 100%; max-width: 660px; max-height: 90vh; background: #0f172a; padding: 1.5rem; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.12); display: flex; flex-direction: column; gap: 1rem; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6);">
-      <button type="button" onclick="closeNotesModal()" style="position: absolute; top: -14px; right: -14px; width: 34px; height: 34px; border-radius: 50%; background: #ef4444; border: none; color: white; font-weight: bold; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(239, 68, 68, 0.45);">✕</button>
+    <div class="modal-card" style="position: relative; width: 100%; max-width: 660px; max-height: 90vh; background: #0f172a; padding: 1.5rem; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.12); display: flex; flex-direction: column; gap: 1rem; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6);">
+      <button class="modal-close-btn" type="button" onclick="closeNotesModal()" style="position: absolute; top: -14px; right: -14px; width: 34px; height: 34px; border-radius: 50%; background: #ef4444; border: none; color: white; font-weight: bold; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(239, 68, 68, 0.45);">✕</button>
 
       <div style="border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.75rem;">
         <h3 id="notes-modal-title" style="font-size: 1.15rem; font-weight: 700; color: #f8fafc; margin: 0;">Client Notes</h3>
@@ -2562,7 +2858,7 @@ class SuperAdminService {
       <form id="notes-modal-form" onsubmit="saveClientNotes(event)" style="display: flex; flex-direction: column; gap: 0.9rem; overflow: hidden;">
         <input type="hidden" id="notes-client-id">
 
-        <div style="display: grid; grid-template-columns: 1fr 1.3fr 112px; gap: 0.5rem; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; padding: 0 0.1rem;">
+        <div class="notes-modal-header-row" style="display: grid; grid-template-columns: 1fr 1.3fr 112px; gap: 0.5rem; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; padding: 0 0.1rem;">
           <span>Field Name</span>
           <span>Value</span>
           <span style="text-align: center;">Actions</span>
@@ -2584,8 +2880,8 @@ class SuperAdminService {
 
   <!-- Single Client Full Details Modal -->
   <div id="client-details-modal" onclick="if (event.target === this) closeClientDetailsModal()" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.82); z-index: 4050; align-items: center; justify-content: center; backdrop-filter: blur(10px); padding: 1rem;">
-    <div style="position: relative; width: 100%; max-width: 740px; max-height: 90vh; background: #0f172a; padding: 1.6rem; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.12); display: flex; flex-direction: column; gap: 1rem; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.65);">
-      <button type="button" onclick="closeClientDetailsModal()" style="position: absolute; top: -14px; right: -14px; width: 34px; height: 34px; border-radius: 50%; background: #ef4444; border: none; color: white; font-weight: bold; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(239, 68, 68, 0.45);">✕</button>
+    <div class="modal-card" style="position: relative; width: 100%; max-width: 740px; max-height: 90vh; background: #0f172a; padding: 1.6rem; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.12); display: flex; flex-direction: column; gap: 1rem; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.65);">
+      <button class="modal-close-btn" type="button" onclick="closeClientDetailsModal()" style="position: absolute; top: -14px; right: -14px; width: 34px; height: 34px; border-radius: 50%; background: #ef4444; border: none; color: white; font-weight: bold; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(239, 68, 68, 0.45);">✕</button>
 
       <div id="client-details-header" style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.85rem; flex-wrap: wrap;"></div>
 
@@ -2597,8 +2893,8 @@ class SuperAdminService {
 
   <!-- Admin Prompt / Note Add-Edit Modal -->
   <div id="admin-note-modal" onclick="if (event.target === this) closeAdminNoteModal()" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.82); z-index: 4150; align-items: center; justify-content: center; backdrop-filter: blur(10px); padding: 1rem;">
-    <div style="position: relative; width: 100%; max-width: 720px; max-height: 90vh; background: #0f172a; padding: 1.6rem; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.12); display: flex; flex-direction: column; gap: 1rem; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.65);">
-      <button type="button" onclick="closeAdminNoteModal()" style="position: absolute; top: -14px; right: -14px; width: 34px; height: 34px; border-radius: 50%; background: #ef4444; border: none; color: white; font-weight: bold; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(239, 68, 68, 0.45);">✕</button>
+    <div class="modal-card" style="position: relative; width: 100%; max-width: 720px; max-height: 90vh; background: #0f172a; padding: 1.6rem; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.12); display: flex; flex-direction: column; gap: 1rem; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.65); overflow-y: auto;">
+      <button class="modal-close-btn" type="button" onclick="closeAdminNoteModal()" style="position: absolute; top: -14px; right: -14px; width: 34px; height: 34px; border-radius: 50%; background: #ef4444; border: none; color: white; font-weight: bold; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(239, 68, 68, 0.45);">✕</button>
 
       <div style="border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.75rem;">
         <h3 id="admin-note-modal-title" style="font-size: 1.2rem; font-weight: 700; color: #f8fafc; margin: 0;">Add New Note / Prompt</h3>
@@ -3000,7 +3296,7 @@ class SuperAdminService {
         <!-- Section 1: Project & API Info -->
         <div style="background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 1rem; display: flex; flex-direction: column; gap: 0.65rem;">
           <div style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #60a5fa;">🔗 Project & API Configuration</div>
-          <div style="display: grid; grid-template-columns: 130px 1fr; gap: 0.55rem 0.9rem; font-size: 0.84rem; align-items: center;">
+          <div class="details-kv-grid" style="display: grid; grid-template-columns: 130px 1fr; gap: 0.55rem 0.9rem; font-size: 0.84rem; align-items: center;">
             <span style="color: #94a3b8; font-weight: 600;">Client ID</span>
             <div style="display: flex; align-items: center; gap: 0.45rem; min-width: 0;">
               <code style="background: rgba(255,255,255,0.04); padding: 0.2rem 0.5rem; border-radius: 6px; color: #93c5fd; font-family: monospace; font-size: 0.8rem; word-break: break-all;">${escapeHtml(client.id)}</code>
@@ -3069,7 +3365,7 @@ class SuperAdminService {
           ${notesList.length > 0 ? `
             <div style="display: flex; flex-direction: column; gap: 0.45rem;">
               ${notesList.map((n, idx) => `
-                <div style="display: grid; grid-template-columns: minmax(110px, 0.7fr) 1.5fr auto; gap: 0.6rem; align-items: center; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 0.45rem 0.65rem;">
+                <div class="details-note-row" style="display: grid; grid-template-columns: minmax(110px, 0.7fr) 1.5fr auto; gap: 0.6rem; align-items: center; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 0.45rem 0.65rem;">
                   <span style="color: #94a3b8; font-weight: 600; font-size: 0.82rem; word-break: break-word;">${escapeHtml(n.label || 'Note')}</span>
                   <code style="color: #f8fafc; font-family: monospace; font-size: 0.82rem; word-break: break-all;">${escapeHtml(n.value)}</code>
                   <button type="button" onclick="copyNoteValue('${client.id}', ${idx}, this)" title="Copy value" style="background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.3); color: #60a5fa; border-radius: 6px; padding: 0.25rem 0.5rem; cursor: pointer; font-size: 0.75rem;">📋</button>
@@ -4915,19 +5211,19 @@ class SuperAdminService {
         const expFormatted = new Date(item.expires_at).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
 
         return `
-          <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-left: 4px solid ${borderLeft}; border-radius: 12px; padding: 1rem 1.25rem; transition: all 0.2s ease;">
-            <div style="display: flex; align-items: center; gap: 1rem;">
-              <div style="width: 42px; height: 42px; border-radius: 10px; background: rgba(255,255,255,0.04); display: flex; align-items: center; justify-content: center; font-weight: 800; color: #f8fafc; font-size: 1.1rem;">
+          <div class="renewal-timeline-item" style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-left: 4px solid ${borderLeft}; border-radius: 12px; padding: 1rem 1.25rem; transition: all 0.2s ease;">
+            <div style="display: flex; align-items: center; gap: 1rem; min-width: 0;">
+              <div style="width: 42px; height: 42px; border-radius: 10px; background: rgba(255,255,255,0.04); display: flex; align-items: center; justify-content: center; font-weight: 800; color: #f8fafc; font-size: 1.1rem; flex-shrink: 0;">
                 ${item.name.charAt(0).toUpperCase()}
               </div>
-              <div>
-                <div style="font-size: 1rem; font-weight: 700; color: #f8fafc; display: flex; align-items: center; gap: 0.5rem;">
+              <div style="min-width: 0;">
+                <div style="font-size: 1rem; font-weight: 700; color: #f8fafc; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
                   <span>${item.name}</span>
                   <span style="font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 4px; background: ${badgeBg}; color: ${badgeColor}; font-weight: 700;">
                     ${badgeText}
                   </span>
                 </div>
-                <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem; display: flex; gap: 1rem;">
+                <div class="renewal-meta-row" style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem; display: flex; gap: 1rem;">
                   <span>🌐 ${item.domain || 'N/A'}</span>
                   <span>📅 Expiry: <strong style="color: #cbd5e1;">${expFormatted}</strong></span>
                   <span>💰 Monthly: <strong style="color: #60a5fa;">₹${item.monthly_fee || 0}</strong></span>
@@ -4935,7 +5231,7 @@ class SuperAdminService {
               </div>
             </div>
 
-            <div style="display: flex; align-items: center; gap: 0.6rem;">
+            <div class="renewal-actions-row" style="display: flex; align-items: center; gap: 0.6rem; flex-shrink: 0;">
               ${item.phone ? `
                 <button onclick="openWAChat('${item.phone}', '${item.name}')" class="btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; border-radius: 8px; background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.25); color: #34d399;">
                   <span>WhatsApp 💬</span>
@@ -5019,23 +5315,23 @@ class SuperAdminService {
           const dateFormatted = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
           return `
-            <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04); border-radius: 10px; padding: 0.65rem 0.95rem; font-size: 0.85rem; transition: background 0.2s ease;">
-              <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <div class="audit-log-item" style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04); border-radius: 10px; padding: 0.65rem 0.95rem; font-size: 0.85rem; transition: background 0.2s ease;">
+              <div style="display: flex; align-items: center; gap: 0.75rem; min-width: 0;">
                 <span style="font-size: 1rem;">${icon}</span>
-                <div>
-                  <div style="display: flex; align-items: center; gap: 0.4rem;">
+                <div style="min-width: 0;">
+                  <div class="audit-log-meta" style="display: flex; align-items: center; gap: 0.4rem;">
                     <span style="font-size: 0.72rem; padding: 0.1rem 0.45rem; border-radius: 4px; background: ${badgeBg}; color: ${badgeColor}; font-weight: 700; text-transform: uppercase;">
                       ${log.action.replace('_', ' ')}
                     </span>
                     <strong style="color: #f8fafc;">${log.client_name !== 'N/A' ? log.client_name : ''}</strong>
                     <span style="color: var(--text-muted); font-size: 0.8rem;">by <code style="color: #60a5fa; font-family: inherit;">${log.admin_username}</code></span>
                   </div>
-                  <div style="color: #94a3b8; font-size: 0.78rem; margin-top: 0.15rem;">
+                  <div style="color: #94a3b8; font-size: 0.78rem; margin-top: 0.15rem; word-break: break-word;">
                     ${log.details}
                   </div>
                 </div>
               </div>
-              <div style="text-align: right; color: var(--text-muted); font-size: 0.75rem; white-space: nowrap; margin-left: 1rem;">
+              <div class="audit-log-time" style="text-align: right; color: var(--text-muted); font-size: 0.75rem; white-space: nowrap; margin-left: 1rem;">
                 <div>${timeFormatted}</div>
                 <div style="font-size: 0.7rem; opacity: 0.8;">${dateFormatted}</div>
               </div>
