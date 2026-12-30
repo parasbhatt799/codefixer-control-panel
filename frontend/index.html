@@ -1456,7 +1456,16 @@
 
       .app-header {
         margin-bottom: 1.5rem;
-        gap: 1rem;
+        gap: 0.9rem;
+        max-width: 100%;
+      }
+
+      .header-top-row,
+      .brand-box,
+      .brand-box > div,
+      .header-nav-strip {
+        max-width: 100%;
+        min-width: 0;
       }
 
       .brand-box {
@@ -1464,38 +1473,79 @@
       }
 
       .brand-logo-gem {
-        width: 42px;
-        height: 42px;
+        width: 40px;
+        height: 40px;
         border-radius: 12px;
       }
 
       .brand-title {
-        font-size: 1.3rem !important;
+        font-size: 1.25rem !important;
       }
 
       .brand-desc {
-        font-size: 0.8rem !important;
+        font-size: 0.78rem !important;
       }
 
       .admin-session-box {
-        flex-wrap: wrap;
-        gap: 0.65rem;
+        width: 100%;
+        max-width: 100%;
+        display: flex;
+        align-items: stretch;
+        justify-content: space-between;
+        flex-wrap: nowrap;
+        gap: 0.5rem;
       }
 
       .admin-profile-pill {
         flex: 1;
         min-width: 0;
-        padding: 0.45rem 0.75rem;
+        max-width: 100%;
+        padding: 0.45rem 0.7rem;
+        gap: 0.55rem;
+        border-radius: 12px;
+      }
+
+      .admin-avatar {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+      }
+
+      .admin-info-text {
+        min-width: 0;
+        flex: 1;
       }
 
       .admin-user-row {
         flex-wrap: wrap;
+        gap: 0.35rem;
+      }
+
+      .user-username {
+        font-size: 0.84rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .user-role-badge {
+        font-size: 0.64rem;
+        padding: 0.08rem 0.4rem;
+        white-space: nowrap;
+      }
+
+      .admin-live-indicator {
+        font-size: 0.68rem;
       }
 
       .header-logout-btn {
-        padding: 0.5rem 0.9rem;
+        padding: 0 0.8rem;
         height: auto;
-        font-size: 0.8rem;
+        min-height: 40px;
+        font-size: 0.78rem;
+        gap: 0.35rem;
+        border-radius: 12px;
+        flex-shrink: 0;
+        white-space: nowrap;
       }
 
       .header-nav-strip {
@@ -1707,6 +1757,10 @@
     }
 
     @media (max-width: 540px) {
+      .user-label {
+        display: none;
+      }
+
       .stats-grid {
         grid-template-columns: 1fr !important;
       }
@@ -1726,6 +1780,17 @@
 
       #portal-funds-grid {
         grid-template-columns: 1fr !important;
+      }
+    }
+    @media (max-width: 375px) {
+      .admin-session-box {
+        flex-wrap: wrap;
+      }
+
+      .header-logout-btn {
+        width: 100%;
+        justify-content: center;
+        padding: 0.5rem 0.85rem;
       }
     }
   </style>
@@ -3106,15 +3171,15 @@ class SuperAdminService {
           : 'Not Configured';
 
         card.innerHTML = `
-          <div class="client-info" style="display: flex; flex-direction: column; gap: 1rem;">
+          <div class="client-info" style="display: flex; flex-direction: column; gap: 1rem; min-width: 0;">
             <div class="client-name-row" style="display: flex; align-items: center; gap: 0.75rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 0.75rem;">
               <span class="client-name" onclick="openClientDetailsModal('${client.id}')" title="View all client details" style="font-size: 1.4rem; font-weight: 700; background: linear-gradient(135deg, #cbd5e1, #ffffff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; cursor: pointer;">${client.name}</span>
-              <a href="${client.domain}" target="_blank" class="client-domain" style="font-size: 0.875rem; color: var(--accent-blue); text-decoration: none; display: flex; align-items: center; gap: 0.25rem;">
+              <a href="${client.domain}" target="_blank" class="client-domain" style="font-size: 0.875rem; color: var(--accent-blue); text-decoration: none; display: flex; align-items: center; gap: 0.25rem; word-break: break-all;">
                 ${client.domain.replace(/^https?:\/\//, '')} ↗
               </a>
             </div>
             
-            <div class="property-grid" style="display: grid; grid-template-columns: auto 1fr; gap: 0.6rem 1.2rem; font-size: 0.85rem; color: var(--text-muted);">
+            <div class="property-grid" style="display: grid; grid-template-columns: auto 1fr; gap: 0.6rem 1.2rem; font-size: 0.85rem; color: var(--text-muted); min-width: 0;">
               <span style="font-weight: 600; color: #94a3b8;">Client ID</span>
               <code style="background: rgba(255,255,255,0.04); padding: 0.15rem 0.4rem; border-radius: 6px; color: var(--accent-blue); font-family: monospace; font-size: 0.8rem; word-break: break-all;">${client.id}</code>
               
@@ -3122,14 +3187,14 @@ class SuperAdminService {
               <code style="background: rgba(255,255,255,0.04); padding: 0.15rem 0.4rem; border-radius: 6px; font-family: monospace; font-size: 0.8rem; word-break: break-all;">${client.webhook_url}</code>
               
               <span style="font-weight: 600; color: #94a3b8;">Shared Secret</span>
-              <div class="client-secret" style="display: flex; align-items: center; gap: 0.5rem;">
-                <code id="secret-${client.id}" style="display:none; background: rgba(255,255,255,0.04); padding: 0.15rem 0.4rem; border-radius: 6px; font-family: monospace; font-size: 0.8rem;">${client.webhook_secret}</code>
-                <code id="secret-hidden-${client.id}" style="background: rgba(255,255,255,0.04); padding: 0.15rem 0.4rem; border-radius: 6px; font-family: monospace; font-size: 0.8rem; letter-spacing: 2px;">••••••••••••••••••••••••••••••••</code>
+              <div class="client-secret" style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; min-width: 0;">
+                <code id="secret-${client.id}" style="display:none; background: rgba(255,255,255,0.04); padding: 0.15rem 0.4rem; border-radius: 6px; font-family: monospace; font-size: 0.8rem; word-break: break-all;">${client.webhook_secret}</code>
+                <code id="secret-hidden-${client.id}" style="background: rgba(255,255,255,0.04); padding: 0.15rem 0.4rem; border-radius: 6px; font-family: monospace; font-size: 0.8rem; letter-spacing: 2px; word-break: break-all; max-width: 100%;">••••••••••••••••••••</code>
                 <button class="toggle-secret-btn" onclick="toggleSecretVisibility('${client.id}')" style="background: none; border: none; color: var(--accent-blue); cursor: pointer; font-size: 0.75rem; font-weight: 600; text-decoration: underline;">Show</button>
               </div>
 
               <span style="font-weight: 600; color: #94a3b8;">WhatsApp</span>
-              <div class="client-phone-row" style="display: flex; align-items: center; gap: 0.5rem;">
+              <div class="client-phone-row" style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; min-width: 0;">
                 <code style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.2); color: #34d399; padding: 0.15rem 0.4rem; border-radius: 6px; font-family: monospace; font-size: 0.8rem;">
                   ${client.phone ? (client.phone.startsWith('91') ? '+' + client.phone : client.phone) : 'Not configured'}
                 </code>
