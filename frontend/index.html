@@ -447,6 +447,8 @@
       display: flex;
       flex-direction: column;
       gap: 0.5rem;
+      min-width: 0;
+      max-width: 100%;
     }
 
     label {
@@ -465,6 +467,8 @@
       font-size: 0.95rem;
       transition: border-color 0.3s ease;
       width: 100%;
+      min-width: 0;
+      max-width: 100%;
     }
 
     input:focus {
@@ -502,16 +506,21 @@
 
     @media (max-width: 1024px) {
       .dashboard-layout {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 1.5rem;
       }
     }
 
 
 
+    .dashboard-layout > * {
+      min-width: 0;
+      max-width: 100%;
+    }
+
     .dashboard-layout .form-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 1rem;
       align-items: flex-end;
     }
@@ -526,8 +535,9 @@
     /* Client List / Grid */
     .client-list-grid {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 1.5rem;
+      min-width: 0;
     }
 
     .client-card {
@@ -536,8 +546,10 @@
       border-radius: 24px;
       padding: 1.75rem 2rem;
       display: grid;
-      grid-template-columns: 1fr 240px;
+      grid-template-columns: minmax(0, 1fr) 240px;
       gap: 2rem;
+      min-width: 0;
+      max-width: 100%;
       backdrop-filter: blur(var(--card-blur));
       box-shadow: var(--card-shadow);
       transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -1586,6 +1598,13 @@
         padding: 1rem 1.05rem !important;
         gap: 0.75rem !important;
         border-radius: 16px !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+      }
+
+      .stat-details {
+        min-width: 0;
+        flex: 1;
       }
 
       .stat-icon-wrapper {
@@ -1596,20 +1615,46 @@
 
       .stat-val {
         font-size: 1.45rem !important;
+        word-break: break-word;
       }
 
       .form-section,
       .docs-container,
-      .panel {
+      .panel,
+      .audit-trail-card {
         padding: 1.15rem !important;
         border-radius: 16px !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+      }
+
+      .dashboard-layout .input-group label {
+        white-space: normal !important;
+      }
+
+      .form-section input {
+        padding: 0.72rem 0.85rem !important;
+        font-size: 0.88rem !important;
+      }
+
+      #portal-funds-grid {
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)) !important;
       }
 
       .client-card {
-        grid-template-columns: 1fr !important;
-        padding: 1.2rem !important;
-        gap: 1.2rem !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        padding: 1.15rem !important;
+        gap: 1.15rem !important;
         border-radius: 18px !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+      }
+
+      .client-card code,
+      .audit-log-item code {
+        overflow-wrap: anywhere !important;
+        word-break: break-word !important;
+        max-width: 100% !important;
       }
 
       .client-name-row {
@@ -1623,18 +1668,23 @@
         border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
         padding-top: 1rem !important;
         align-items: stretch !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
       }
 
-      .property-grid {
-        grid-template-columns: 1fr !important;
+      .property-grid,
+      .client-notes-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
         gap: 0.3rem 0 !important;
       }
 
-      .property-grid > span {
+      .property-grid > span,
+      .client-notes-grid > span {
         margin-top: 0.4rem;
       }
 
-      .property-grid > span:first-child {
+      .property-grid > span:first-child,
+      .client-notes-grid > span:first-child {
         margin-top: 0;
       }
 
@@ -1762,11 +1812,11 @@
       }
 
       .stats-grid {
-        grid-template-columns: 1fr !important;
+        grid-template-columns: minmax(0, 1fr) !important;
       }
 
       .dashboard-layout .form-grid {
-        grid-template-columns: 1fr !important;
+        grid-template-columns: minmax(0, 1fr) !important;
       }
 
       .dashboard-layout .input-full,
@@ -1779,7 +1829,7 @@
       }
 
       #portal-funds-grid {
-        grid-template-columns: 1fr !important;
+        grid-template-columns: minmax(0, 1fr) !important;
       }
     }
     @media (max-width: 375px) {
@@ -2098,7 +2148,7 @@
         </div>
 
         <!-- Activity & Security Audit Trail Section -->
-        <div style="margin-top: 2.5rem; background: rgba(15, 23, 42, 0.45); border: 1px solid var(--border-color); border-radius: 16px; padding: 1.75rem; backdrop-filter: blur(12px);">
+        <div class="audit-trail-card" style="margin-top: 2.5rem; background: rgba(15, 23, 42, 0.45); border: 1px solid var(--border-color); border-radius: 16px; padding: 1.75rem; backdrop-filter: blur(12px);">
           <div class="audit-trail-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 1rem; margin-bottom: 1.25rem;">
             <div>
               <h3 style="font-size: 1.25rem; font-weight: 700; color: #f8fafc; display: flex; align-items: center; gap: 0.5rem;">
@@ -3212,7 +3262,7 @@ class SuperAdminService {
                   <span>📝 Custom Notes</span>
                   <button type="button" onclick="openNotesModal('${client.id}')" style="background: none; border: none; color: #34d399; font-size: 0.72rem; font-weight: 600; cursor: pointer; padding: 0;">Edit</button>
                 </div>
-                <div style="display: grid; grid-template-columns: auto 1fr; gap: 0.35rem 0.85rem; font-size: 0.8rem; align-items: center;">
+                <div class="client-notes-grid" style="display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.35rem 0.85rem; font-size: 0.8rem; align-items: center;">
                   ${client.notes.map((n, idx) => `
                     <span style="color: #94a3b8; font-weight: 600;">${escapeHtml(n.label || 'Note')}</span>
                     <div style="display: flex; align-items: center; gap: 0.4rem; min-width: 0;">
@@ -3908,7 +3958,7 @@ class SuperAdminService {
         const cleanDomain = (c.domain || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
 
         return `
-          <div onclick="openClientDetailsModal('${c.id}')" style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.45rem; cursor: pointer; transition: transform 0.2s ease, border-color 0.2s ease;" onmouseover="this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(168, 85, 247, 0.4)';" onmouseout="this.style.transform='none'; this.style.borderColor='rgba(255, 255, 255, 0.08)';">
+          <div onclick="openClientDetailsModal('${c.id}')" style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.45rem; cursor: pointer; min-width: 0; max-width: 100%; transition: transform 0.2s ease, border-color 0.2s ease;" onmouseover="this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(168, 85, 247, 0.4)';" onmouseout="this.style.transform='none'; this.style.borderColor='rgba(255, 255, 255, 0.08)';">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
               <strong style="font-size: 0.96rem; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(c.name)}</strong>
               <span style="font-size: 0.66rem; font-weight: 700; padding: 0.14rem 0.45rem; border-radius: 999px; ${c.is_active ? 'background: rgba(16, 185, 129, 0.15); color: #34d399;' : 'background: rgba(239, 68, 68, 0.15); color: #f87171;'}">${c.is_active ? 'Active' : 'Suspended'}</span>
