@@ -646,9 +646,10 @@ app.post('/api/fund-requests/:id/approve', async (req, res) => {
       await db.updateClientStatus(client.id, true, new Date().toISOString());
     }
 
+    const planName = request.plan_type === 'yearly' ? 'Yearly Plan' : (request.plan_type === 'half_yearly' ? '6-Month Plan' : 'Monthly Plan');
+
     // 5. Send Payment Approval Confirmation WhatsApp to Client
     if (client.phone) {
-      const planName = request.plan_type === 'yearly' ? 'Yearly Plan' : (request.plan_type === 'half_yearly' ? '6-Month Plan' : 'Monthly Plan');
       const clientMsg = `✅ *Payment Approved & Service Active!*\n\n` +
         `Hello *${client.name}*,\n\n` +
         `Your payment of *₹${request.amount}* for the *${planName}* has been verified and approved successfully.\n\n` +
